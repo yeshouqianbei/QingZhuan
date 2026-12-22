@@ -21,9 +21,10 @@ jobs:
         with:
           node-version: 22
       - run: node build.mjs
+      - run: node test-audio.cjs
       - uses: actions/upload-artifact@v4
         with:
-          name: qingzhuan-static
+          name: static-site
           path: dist/
       - uses: actions/upload-pages-artifact@v3
         with:

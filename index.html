@@ -1,19 +1,19 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>轻转 · 文件转换器</title>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>转换文件</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#101b2d;color:#fcfaf5;font:14px/1.65 system-ui,"Microsoft Yahei",sans-serif;min-height:100vh}
 #art{position:fixed;inset:0;z-index:-1;opacity:.92;background-color:#34435d;background-image:linear-gradient(180deg,rgba(12,20,45,.08),transparent 45%,rgba(13,21,40,.15)),url("./wallpaper.webp"),radial-gradient(ellipse at 56% 30%,#93a6bf,#455873 55%,#1a2135);background-position:50% 48%;background-size:cover;background-repeat:no-repeat}
-header,.line,.tools,.flex{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-header,.line{justify-content:space-between}header{padding:18px 5%;background:linear-gradient(#111b338c,transparent);text-shadow:0 2px 6px #07122c}
-.brand{font-size:21px;letter-spacing:2px;color:#bdeff9}.brand i{display:inline-block;padding:1px 7px;background:#bdeff9;color:#172235;border-radius:10px;margin-right:9px;font-style:normal}
-main{width:min(820px,94%);margin:clamp(45px,15vh,180px) auto 60px}
+.line,.tools,.flex{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.line{justify-content:space-between}
+
+main{width:min(820px,94%);margin:clamp(48px,calc(50svh - 232px),260px) auto 60px}
 section,details{background:rgba(17,30,54,.68);border:1px solid #fff3;box-shadow:0 20px 60px #101e3933;border-radius:24px;padding:clamp(18px,4vw,34px);backdrop-filter:blur(9px) saturate(115%);-webkit-backdrop-filter:blur(9px) saturate(115%);margin-bottom:16px}
 details{padding:16px 24px;border-radius:16px;font-size:13px;color:#d6dfef}summary{cursor:pointer;color:#fff;font-size:14px}details[open] summary{margin-bottom:14px}
-button,input,select,a{font:inherit;color:inherit;outline-offset:4px}button,select,input:not([type=range]),a{padding:8px 14px;background:#ffffff0f;border:1px solid #ffffff24;border-radius:10px}button,a,select{cursor:pointer;text-decoration:none}option,optgroup{color:white;background:#243349}button:hover,a:hover{background-color:#ffffff26}button:disabled,select:disabled{cursor:default;opacity:.45}h1{margin:0;font-size:27px;letter-spacing:1px}small,footer{font-size:12px;color:#e5effc}footer{text-align:center;text-shadow:0 1px 5px #0a183b,0 0 12px #0a183b;color:#fff;font-weight:500}#drop{display:grid;justify-items:center;gap:10px;border:1.5px dashed #b0ecf67a;border-radius:17px;background:#0001;padding:32px 12px;margin:22px 0 16px;text-align:center}#drop.over{background:#85ddeb24}.gold,#pick{background:#a9ebf5;color:#1b2434;font-weight:650;border:0;padding:12px 26px;font-size:16px}#pick{display:flex;align-items:center;gap:12px;padding:15px 34px}button.gold:hover,#pick:hover{background:#c5f7ff}.tag{color:#bdeff9;font-size:13px}#jobs{margin:12px 0;overflow-wrap:anywhere}.job{border-top:1px solid #fff2;padding:14px 0}.job b{flex:1;min-width:125px;font-weight:500}.job small{display:block}.job select{font-size:13px;padding:8px;max-width:100%}.job a{color:#bdeff9;display:inline-block;margin:6px 0}.job img,.job video{max-width:100%;max-height:165px;display:block;border-radius:8px;margin:8px 0}.job audio{max-width:100%}.note{color:#bdeff9;font-size:13px;margin:6px 0}.controls{margin:10px 0}.controls label{color:#e6e9f2;font-size:13px}input[type=range]{accent-color:#bdeff9;max-width:45vw}input::placeholder{color:#b6c1cf}.tools{margin-top:12px;gap:7px}.tools button{padding:6px 11px;font-size:13px}#catalog{max-height:250px;overflow:auto;line-height:2.1}#catalog b{color:#bdeff9}#catalog p{margin:9px 0;word-spacing:5px}#info{line-height:2.2}.dim{color:#acb9ce}#search{max-width:100%}#batch{margin-top:16px}#banner{font-size:13px;margin-top:12px;color:#bdeff9}#banner:empty{display:none}[hidden]{display:none!important}@media(max-width:580px){header{padding:12px 3%}h1{font-size:23px}main{margin-top:clamp(34px,12svh,115px)}#art{background-position:50% 52%}section,details{background-color:rgba(16,29,53,.71)}.job b{flex-basis:100%}section{border-radius:18px}.line{gap:6px}#drop{padding:26px 6px}}
+button,input,select,a{font:inherit;color:inherit;outline-offset:4px}button,select,input:not([type=range]),a{padding:8px 14px;background:#ffffff0f;border:1px solid #ffffff24;border-radius:10px}button,a,select{cursor:pointer;text-decoration:none}option,optgroup{color:white;background:#243349}button:hover,a:hover{background-color:#ffffff26}button:disabled,select:disabled{cursor:default;opacity:.45}h1{margin:0;font-size:27px;letter-spacing:1px}small,footer{font-size:12px;color:#e5effc}footer{text-align:center;text-shadow:0 1px 5px #0a183b,0 0 12px #0a183b;color:#fff;font-weight:500}#drop{display:grid;justify-items:center;gap:10px;border:1.5px dashed #b0ecf67a;border-radius:17px;background:#0001;padding:32px 12px;margin:22px 0 16px;text-align:center}#drop.over{background:#85ddeb24}.gold,#pick{background:#a9ebf5;color:#1b2434;font-weight:650;border:0;padding:12px 26px;font-size:16px}#pick{display:flex;align-items:center;gap:12px;padding:15px 34px}button.gold:hover,#pick:hover{background:#c5f7ff}.tag{color:#bdeff9;font-size:13px}#jobs{margin:12px 0;overflow-wrap:anywhere}.job{border-top:1px solid #fff2;padding:14px 0}.job b{flex:1;min-width:125px;font-weight:500}.job small{display:block}.job select{font-size:13px;padding:8px;max-width:100%}.job a{color:#bdeff9;display:inline-block;margin:6px 0}.job img,.job video{max-width:100%;max-height:165px;display:block;border-radius:8px;margin:8px 0}.job audio{max-width:100%}.note{color:#bdeff9;font-size:13px;margin:6px 0}.controls{margin:10px 0}.controls label{color:#e6e9f2;font-size:13px}input[type=range]{accent-color:#bdeff9;max-width:45vw}input::placeholder{color:#b6c1cf}.tools{margin-top:12px;gap:7px}.tools button{padding:6px 11px;font-size:13px}#catalog{max-height:250px;overflow:auto;line-height:2.1}#catalog b{color:#bdeff9}#catalog p{margin:9px 0;word-spacing:5px}#info{line-height:2.2}.dim{color:#acb9ce}#search{max-width:100%}#batch{margin-top:16px}#banner{font-size:13px;margin-top:12px;color:#bdeff9}#banner:empty{display:none}[hidden]{display:none!important}@media(max-width:580px){h1{font-size:23px}main{margin-top:clamp(40px,15svh,138px)}#art{background-position:50% 52%}section,details{background-color:rgba(16,29,53,.71)}.job b{flex-basis:100%}section{border-radius:18px}.line{gap:6px}#drop{padding:26px 6px}}
 </style></head>
-<body><div id="art"></div><header><b class="brand"><i>⇄</i>轻转</b></header>
+<body><div id="art"></div>
 <input type=file multiple id="files" hidden><video id="v" muted preload="auto" playsinline hidden></video>
 <main><section>
-<div class="line"><h1>文件转换器</h1><span class="tag" id="state">● 浏览器内转换</span></div>
+<div class="line"><h1>转换文件</h1><span class="tag" id="state">● 浏览器内转换</span></div>
 <div id="drop"><button id="pick"><svg width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M2 19V5h7l3 3h10v11z"/><path d="M2 10h20"/></svg>选择文件</button><small id="hint">或拖放到这里，支持批量添加</small></div>
 <div id="quick" class="tools"></div>
 <div id="banner" role="status"></div><div id="jobs"></div>
@@ -237,7 +237,7 @@ async function runWorker(j){
  }
  return new Promise((ok,no)=>{
  let w=new Worker(id==='ff'?'./media-worker.js':'./format-worker.js',{type:id==='ff'?'classic':'module'})
- function end(err,data){w.terminate();stopWorker=null;err?no(Error(err)):ok(new Blob([data]))}
+ function end(err,data){w.terminate();stopWorker=null;err?no(Error(err)):ok(new Blob([data],{type:({mp3:'audio/mpeg',ogg:'audio/ogg',wav:'audio/wav',flac:'audio/flac',m4a:'audio/mp4',opus:'audio/ogg',aac:'audio/aac'})[b]||'application/octet-stream'}))}
  stopWorker=()=>end('任务已停止')
  w.onmessage=e=>end(e.data.error,e.data.data)
  w.onerror=e=>end(e.message||'工作线程加载失败，请使用部署后的网页')
@@ -346,7 +346,7 @@ function lookup(){
  $('info').textContent='已启用：'+tools.map(k=>labels[k]).join('、')+'。上方为识别目录，输入扩展名查看具体输出。'
 }
 $('search').oninput=lookup;lookup()
-for(let [a,b] of [['webp','png'],['mp4','gif'],['jpg','pdf'],['mp4','mp3'],['docx','pdf'],['rar','zip']]){
+for(let [a,b] of [['webp','png'],['mp4','gif'],['jpg','pdf'],['mp4','mp3'],['ogg','mp3'],['flac','mp3'],['docx','pdf'],['rar','zip']]){
  let x=el('button',(a+' → '+b).toUpperCase(),$('quick'));x.onclick=()=>{preset=[a,b];$('files').click()}
 }
 $('pick').onclick=()=>{preset=null;$('files').click()}
@@ -355,7 +355,8 @@ for(let t of ['dragover','dragleave','drop'])$('drop').addEventListener(t,e=>{e.
 function add(files){
  if(busy)return;notice('')
  for(let f of files){
- let a=extension(f.name);if(!/^[a-z0-9]{1,16}(\.[a-z0-9]{1,8})?$/.test(a)){notice('请使用带有有效扩展名的文件。');continue}
+ let a=extension(f.name);if(['ncm','mflac','mgg','tkm','kgm','vpr'].includes(a)||a.startsWith('qmc')){notice('不支持加密音频，请使用普通 MP3、OGG、FLAC 或 WAV 文件。');continue}
+ if(!/^[a-z0-9]{1,16}(\.[a-z0-9]{1,8})?$/.test(a)){notice('请使用带有有效扩展名的文件。');continue}
  let j={f,a,want:preset?.[0]===a?preset[1]:null};jobs.push(j)
  j.node=el('div',null,$('jobs'),'job');let row=el('div',null,j.node,'line'),title=el('b',f.name,row);el('small',size(f.size),title)
  j.to=el('select',null,row);j.to.title='输出格式';j.engine=el('select',null,row);j.engine.title='转换工具'
@@ -368,7 +369,7 @@ function add(files){
 function sync(){$('batch').hidden=!jobs.length;$('all').hidden=!jobs.some(j=>j.blob);$('go').disabled=!busy&&!jobs.some(j=>j.valid&&!j.link);$('go').textContent=busy?'停止后续任务':'开始转换 →'}
 function clean(j){if(j.blob)URL.revokeObjectURL(j.link);j.link=j.blob=null;j.result.replaceChildren();j.status.textContent='';sync()}
 function configure(j){
- let {a,to,engine}=j,m=options(a),preferred=j.want||({jpg:'png',jpeg:'png',png:'jpg',webp:'png',mp4:'gif',mov:'mp4',docx:'pdf',pdf:'jpg',gif:'mp4',heic:'jpg',rar:'zip',xlsx:'csv',pptx:'pdf',csv:'json',tsv:'json',json:'csv',epub:'pdf',zip:'tar.gz'}[a])
+ let {a,to,engine}=j,m=options(a),preferred=j.want||({jpg:'png',jpeg:'png',png:'jpg',webp:'png',mp4:'gif',mov:'mp4',ogg:'mp3',flac:'mp3',m4a:'mp3',aac:'mp3',opus:'mp3',docx:'pdf',pdf:'jpg',gif:'mp4',heic:'jpg',rar:'zip',xlsx:'csv',pptx:'pdf',csv:'json',tsv:'json',json:'csv',epub:'pdf',zip:'tar.gz'}[a])
  if(!m.has(preferred))preferred=null
  let supported=[...m.keys()].sort((x,y)=>Number(m.get(y).some(id=>tools.includes(id)))-Number(m.get(x).some(id=>tools.includes(id))))
  to.replaceChildren()
@@ -386,7 +387,7 @@ function settings(j){
  let compress=id==='ff'&&'gif mp4 mov m4v mkv webm mp3 aac m4a opus ogg wma mp2 ac3'.split(' ').includes(b)||id==='browser'&&b==='gif'&&groups.video.includes(a)
  if(compress||id==='im'||id==='heic'||id==='browser'&&['jpg','webp','pdf'].includes(b)){
  let r=el('div',null,more,'flex'),l=el('label',compress?'压缩程度':'画质',r),x=el('input',null,r),val=el('output',null,r,'tag');x.type='range';x.min=compress?0:1;x.max=100;x.value=compress?50:92;x.setAttribute('aria-label',l.textContent)
- x.oninput=()=>{clean(j);j.q=+x.value;val.textContent=x.value+'%'};x.oninput()
+ x.oninput=()=>{clean(j);j.q=+x.value;val.textContent=x.value+'%'+(id==='ff'&&['mp3','aac','m4a','opus','ogg','wma','mp2','ac3'].includes(b)?' · '+Math.round(256-x.value*1.92)+' kbps':'')};x.oninput()
  }
  if(id==='browser'&&['gif','webp','apng','avif'].includes(a)&&b!=='wav'||id==='im')el('small','动图或多页输入仅取首帧。',more)
  if(id==='browser'&&['pdf','jpg','bmp'].includes(b))el('small','透明区域填白。',more)
@@ -403,7 +404,7 @@ function report(j,blob,name){
  j.link=URL.createObjectURL(blob);j.blob=blob;j.name=name
  if(blob){
  let type=blob.type
- if(/^image\/(png|gif|jpeg|webp|bmp)$/.test(type)||/^audio\/wav$/.test(type)){
+ if(/^image\/(png|gif|jpeg|webp|bmp)$/.test(type)||type.startsWith("audio/")){
  let view=el(type.startsWith('image')?'img':'audio',null,j.result);view.controls=true;view.src=j.link
  }
  }
@@ -427,5 +428,5 @@ $('go').onclick=async()=>{
  finally{busy=false;controls.forEach(x=>x.disabled=false);sync()}
 }
 $('clear').onclick=()=>{for(let j of jobs)clean(j);jobs=[];$('jobs').replaceChildren();notice('');sync()}
-$('all').onclick=async()=>{try{let parts=[];for(let j of jobs)if(j.blob)parts.push([String(parts.length+1).padStart(2,'0')+'_'+j.name,new Uint8Array(await j.blob.arrayBuffer())]);save(zip(parts),'轻转_本地结果.zip')}catch(e){notice(e.message)}}
+$('all').onclick=async()=>{try{let parts=[];for(let j of jobs)if(j.blob)parts.push([String(parts.length+1).padStart(2,'0')+'_'+j.name,new Uint8Array(await j.blob.arrayBuffer())]);save(zip(parts),'转换结果.zip')}catch(e){notice(e.message)}}
 </script></body></html>

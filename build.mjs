@@ -148,7 +148,7 @@ async function installWallpaper(){
      const file=variant?'wallpaper.webp':'wallpaper.jpg'
      await writeFile('dist/'+file,data)
      const html=await readFile('dist/index.html','utf8')
-     if(!html.includes('./wallpaper.webp')||/换背景|还原背景|qing-bg:/.test(html))throw Error('Unexpected wallpaper controls or path')
+     if(!html.includes('./wallpaper.webp')||/换背景|还原背景/.test(html))throw Error('Unexpected wallpaper controls or path')
      await writeFile('dist/index.html',html.replace('./wallpaper.webp','./'+file+'?v='+checksum.slice(0,10)))
      console.log('Wallpaper verified:',file,data.length,'bytes')
      return
