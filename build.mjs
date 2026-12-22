@@ -129,3 +129,34 @@ for(const f of ['index.html','media-worker.js','format-worker.js']){
  new Script(f==='index.html'?s.split('<script>')[1].split('</script>')[0]:s)
 }
 console.log('Static site ready: dist/')
+
+import {readdir} from 'node:fs/promises'
+import {createHash} from 'node:crypto'
+const artId='3acec5ef0f94cfe8f337d4876e5eea6d36081646'
+async function artwork(){
+ const local=(await readdir('.')).find(x=>/^(wallpaper|background|3acec5ef0f94cfe8f337d4876e5eea6d36081646)(?:\s*\(\d+\))?\.(webp|jpg|jpeg|png)$/i.test(x))
+ if(local){
+ const ext=local.split('.').pop().toLowerCase()
+ await copyFile(local,'dist/wallpaper.'+ext)
+ return ext
+ }
+ // Only accept a content-addressed original matching the illustration ID.
+ for(const folder of ['new_dyn','album','article','archive']){
+ for(const ext of ['jpg','png','webp']){
+ try{
+ const r=await fetch('https://i0.hdslb.com/bfs/'+folder+'/'+artId+'.'+ext,{signal:AbortSignal.timeout(6000),redirect:'error'})
+ if(!r.ok){console.log('Background',folder,ext,r.status);continue}
+ const img=Buffer.from(await r.arrayBuffer())
+ if(createHash('sha1').update(img).digest('hex')!==artId){console.log('Background checksum mismatch',folder,ext,img.length);continue}
+ if(!(ext==='jpg'&&img[0]===255&&img[1]===216||ext==='png'&&img.toString('ascii',1,4)==='PNG'||ext==='webp'&&img.toString('ascii',8,12)==='WEBP'))continue
+ console.log('Verified background',folder,ext,img.length)
+ await writeFile('dist/wallpaper.'+ext,img)
+ return ext
+ }catch(e){console.log('Background',folder,ext,e.message)}
+ }
+ }
+}
+const ext=await artwork()
+console.log('Wallpaper:',ext||'waiting for original')
+const home=await readFile('dist/index.html','utf8')
+await writeFile('dist/index.html',ext?home.replace('./wallpaper.webp','./wallpaper.'+ext):home.replace('url("./wallpaper.webp"),',''))
