@@ -67,5 +67,13 @@ try{
   return sizes
  })
  console.log('Image check:',JSON.stringify(sizes))
- assert.equal(sizes.length,6)
+ assert.deepEqual(sizes,[
+  ['browser','jpg',641,359],
+  ['browser','jpg',321,180],
+  ['browser','png',321,180],
+  ['im','png',321,180],
+  ['browser','png',160,90],
+  ['ff','png',160,90],
+  ['browser','ico',128,72]
+ ])
 }finally{if(browser)await browser.close();server.close()}
