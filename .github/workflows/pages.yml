@@ -22,6 +22,8 @@ jobs:
           node-version: 22
       - run: npm install --no-save --ignore-scripts --no-audit --no-fund esbuild@0.25.12 @mdgate/doc@0.6.26 playwright-core@1.56.1
       - run: node build.mjs
+      - run: node test-image.mjs
+        timeout-minutes: 3
       - run: node test-word.mjs
         timeout-minutes: 4
       - run: node test-audio.cjs

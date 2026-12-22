@@ -24,6 +24,14 @@ details[open] summary::after{transform:rotate(225deg);margin-top:6px}details[ope
 button,input,select,a{font:inherit;color:inherit;outline-offset:4px}button,select,input:not([type=range]),a{padding:8px 14px;background:#ffffff0f;border:1px solid #ffffff24;border-radius:10px}button,a,select{cursor:pointer;text-decoration:none}option,optgroup{color:white;background:#243349}button:hover,a:hover{background-color:#ffffff26}button:disabled,select:disabled{cursor:default;opacity:.45}h1{margin:0;font-size:24px;line-height:1.4;font-weight:600;letter-spacing:.05em;text-align:center;color:white}small,footer{font-size:13px;color:#f4f9ff}footer{text-align:center;text-shadow:0 1px 4px #0a183b,0 0 10px #0a183b;color:white;font-size:12px;letter-spacing:.04em;font-weight:500}#drop{display:grid;justify-items:center;gap:13px;border:1px dashed #def8ff9e;border-radius:16px;background:#10244012;padding:clamp(28px,5vh,46px) 12px;margin:20px 0 0;text-align:center;transition:background .2s,border-color .2s}
 #drop:hover,#drop.over{background:#9de6ff17;border-color:#e3faff}
 #jobs:empty{display:none}.gold,#pick{background:#a9ebf5;color:#1b2434;font-weight:650;border:0;padding:12px 26px;font-size:16px}#pick{display:flex;align-items:center;gap:10px;padding:14px 34px;border-radius:14px;background:linear-gradient(115deg,#d6f8ff,#9fe8f5);box-shadow:inset 0 1px 0 #fff9,0 5px 18px #081c3836;transition:box-shadow .18s,transform .18s}#pick:hover{transform:translateY(-1px);box-shadow:0 7px 25px #8fe9ff33}#pick:active{transform:translateY(0)}button.gold:hover,#pick:hover{background:#c5f7ff}.tag{color:#bdeff9;font-size:13px}#jobs{margin:12px 0;overflow-wrap:anywhere}.job{border-top:1px solid #fff2;padding:14px 0}.job b{flex:1;min-width:125px;font-weight:500}.job small{display:block}.job select{font-size:13px;padding:8px;max-width:100%}.job a{color:#bdeff9;display:inline-block;margin:6px 0}.job img,.job video{max-width:100%;max-height:165px;display:block;border-radius:8px;margin:8px 0}.job audio{max-width:100%}.note{color:#bdeff9;font-size:13px;margin:6px 0}.controls{margin:10px 0}.controls label{color:#e6e9f2;font-size:13px}input[type=range]{accent-color:#bdeff9;max-width:45vw}input::placeholder{color:#b6c1cf}#catalog{max-height:250px;overflow:auto;line-height:2.1}#catalog b{color:#bdeff9}#catalog p{margin:9px 0;word-spacing:5px}#info{line-height:2.2}.dim{color:#acb9ce}#search{max-width:100%}#batch{margin-top:16px}#banner{font-size:13px;margin-top:12px;color:#bdeff9}#banner:empty{display:none}[hidden]{display:none!important}@media(max-width:580px){h1{font-size:23px}#art{background-position:50% 52%}section,details{background-color:rgba(16,29,53,.06)}.job b{flex-basis:100%}section{border-radius:18px}.line{gap:6px}#drop{padding:26px 6px}}
+.controls .adjust{display:grid;grid-template-columns:4em minmax(64px,190px) 3.1em auto;align-items:center;gap:10px;margin:8px 0;font-variant-numeric:tabular-nums}
+.controls .adjust input{width:100%;max-width:none;margin:0;cursor:pointer;min-height:24px}
+.adjust output{text-align:right}
+.adjust .pixels{color:#e2f5ff;white-space:nowrap}
+@media(max-width:540px){
+ .controls .adjust{grid-template-columns:4em minmax(0,1fr) 3.1em;gap:2px 8px}
+ .adjust .pixels{grid-column:2/-1;font-size:12px}
+}
 </style></head>
 <body><div id="art"></div>
 <input type=file multiple id="files" hidden><video id="v" muted preload="auto" playsinline hidden></video>
@@ -196,7 +204,42 @@ function pdf(jpeg,w,h){
  let s='q '+W+' 0 0 '+H+' 0 0 cm /Im Do Q';obj(5,'<< /Length '+s.length+' >>\nstream\n'+s+'\nendstream')
  append('xref\n0 6\n0000000000 65535 f \n'+offsets.map(x=>String(x).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+pos+'\n%%EOF\n');return new Blob(parts,{type:'application/pdf'})
 }
-async function browser(f,a,b,q){
+function outputSize(w,h,pct,b){
+ const k=pct/100*(b==='ico'?Math.min(1,256/Math.max(w,h)):1)
+ return [Math.max(1,Math.round(w*k)),Math.max(1,Math.round(h*k))]
+}
+function showSourceSize(j,w,h){
+ if(!j||!w||!h)return
+ j.original=[w,h]
+ j.updatePixels?.()
+}
+async function readImageSize(j){
+ const url=URL.createObjectURL(j.f),probe=new Image()
+ try{
+  await new Promise((ok,no)=>{probe.onload=ok;probe.onerror=no;probe.src=url})
+  if(!j.original)showSourceSize(j,probe.naturalWidth,probe.naturalHeight)
+ }catch{
+  // Some formats can only be measured by their conversion engine.
+ }finally{URL.revokeObjectURL(url)}
+}
+function resolutionControl(j){
+ const row=el('div',null,j.more,'adjust')
+ el('label','分辨率',row)
+ const slider=el('input',null,row),value=el('output',null,row,'tag'),pixels=el('small','',row,'pixels')
+ slider.type='range';slider.min=1;slider.max=100;slider.step=1
+ slider.value=j.scalePct??100
+ slider.setAttribute('aria-label','分辨率')
+ j.updatePixels=()=>{
+  const pct=j.scalePct
+  value.textContent=pct+'%'
+  pixels.textContent=j.original?outputSize(...j.original,pct,j.b).join(' × ')+' px':j.b==='ico'?'最长边 256 px':'等比缩放'
+  slider.setAttribute('aria-valuetext',value.textContent+'，'+pixels.textContent)
+ }
+ slider.oninput=()=>{clean(j);j.scalePct=Number(slider.value);j.updatePixels()}
+ j.scalePct=Number(slider.value);j.updatePixels()
+ if(!j.probe&&!j.original)j.probe=readImageSize(j)
+}
+async function browser(f,a,b,q,j){
  if(['zip','gz','tar','tgz','tar.gz','原文件'].includes(b))return archive(f,a,b)
  if(['json','csv','tsv','html','txt'].includes(b))return textFile(f,a,b)
  if(b==='wav')return wav(f)
@@ -210,9 +253,13 @@ async function browser(f,a,b,q){
  let width=Math.min(w,Math.round(q<=50?1280-12.8*q:640-8.8*(q-50)))
  return await gif({w:width,h:Math.max(1,Math.round(h*width/w)),f:Math.round(q<=50?24-.18*q:15-.2*(q-50)),depth:q<30?8:q<65?7:q<85?6:5},canvas)
  }
- if(b==='ico'){let k=Math.min(1,256/Math.max(w,h));w=Math.max(1,Math.round(w*k));h=Math.max(1,Math.round(h*k))}
+ if(!video){
+  showSourceSize(j,w,h)
+  ;[w,h]=outputSize(w,h,j?.scalePct??100,b)
+ }
  canvas.width=w;canvas.height=h;let ctx=canvas.getContext('2d')
  if(['jpg','pdf','bmp','gif'].includes(b)){ctx.fillStyle='white';ctx.fillRect(0,0,w,h)}
+ if(!video)ctx.imageSmoothingQuality='high'
  ctx.drawImage(im,0,0,w,h)
  if(b==='bmp'){
  let stride=Math.ceil(w*3/4)*4,data=ctx.getImageData(0,0,w,h).data,raw=new Uint8Array(stride*h)
@@ -238,7 +285,13 @@ let stopWorker
 async function runWorker(j){
  let {id,f,a,b,q}=j,input='in.'+a,output='out.'+b,args=['-i',input],bytes=await f.arrayBuffer()
  if(id==='ff'){
- if(b==='gif')args.push('-filter_complex','fps='+Math.round(24-.18*q)+',scale=min('+Math.round(1200-9*q)+'\\,iw):-1:flags=lanczos,split[a][b];[a]palettegen=max_colors='+Math.round(256-q*2.24)+'[p];[b][p]paletteuse','-loop','0')
+ const still=groups.image.includes(a)&&groups.image.includes(b)
+ const pct=j.scalePct??100
+ const resize="scale='max(1,round(iw*"+pct+"/100))':'max(1,round(ih*"+pct+"/100))':flags=lanczos"
+ if(b==='gif'){
+  const scale=still?resize:"scale='min("+Math.round(1200-9*q)+",iw)':-1:flags=lanczos"
+  args.push('-filter_complex','fps='+Math.round(24-.18*q)+','+scale+',split[a][b];[a]palettegen=max_colors='+Math.round(256-q*2.24)+'[p];[b][p]paletteuse','-loop','0')
+ }
  else if(b==='apng')args.push('-plays','0','-f','apng')
  else if(['jpg','png','bmp','webp'].includes(b))args.push('-frames:v','1')
  else if(['mp4','mov','mkv','m4v','webm'].includes(b)){
@@ -247,15 +300,19 @@ async function runWorker(j){
  else args.push('-preset','ultrafast')
  if(b==='m4v')args.push('-f','mp4')
  }else if(['mp3','aac','m4a','opus','ogg','wma','mp2','ac3'].includes(b))args.push('-vn','-b:a',Math.round(256-q*1.92)+'k')
+ if(still&&b!=='gif'&&pct<100)args.push('-vf',resize)
  args.push(output)
  }
  return new Promise((ok,no)=>{
  let w=new Worker(id==='ff'?'./media-worker.js':'./format-worker.js',{type:id==='ff'?'classic':'module'})
  function end(err,data){w.terminate();stopWorker=null;err?no(Error(err)):ok(new Blob([data],{type:({mp3:'audio/mpeg',ogg:'audio/ogg',wav:'audio/wav',flac:'audio/flac',m4a:'audio/mp4',opus:'audio/ogg',aac:'audio/aac'})[b]||'application/octet-stream'}))}
  stopWorker=()=>end('任务已停止')
- w.onmessage=e=>end(e.data.error,e.data.data)
+ w.onmessage=({data})=>{
+  if(data.source)showSourceSize(j,...data.source)
+  end(data.error,data.data)
+ }
  w.onerror=e=>end(e.message||'工作线程加载失败，请使用部署后的网页')
- w.postMessage({id,input,output,args,b,q,bytes},[bytes])
+ w.postMessage({id,input,output,args,b,q,bytes,scalePct:j.scalePct??100},[bytes])
  })
 }
 function wordProgress(t){if(cancel)bad('已停止');msg(t)}
@@ -350,7 +407,7 @@ async function moreFormats(j){
  if(typeof t!=='string'||!t.trim())bad('无法提取旧版 DOC 正文，请另存为 DOCX 后重试')
  }else t=await extracted(j);return j.b==='pdf'?asPDF(t):new Blob([t],{type:'text/plain;charset=utf-8'})}
  if(j.id==='heic'){
- await script('heic/heic2any.min.js');let image=await heic2any({blob:j.f,toType:'image/png'});return browser(Array.isArray(image)?image[0]:image,'png',j.b,j.q)
+ await script('heic/heic2any.min.js');let image=await heic2any({blob:j.f,toType:'image/png'});return browser(Array.isArray(image)?image[0]:image,'png',j.b,j.q,j)
  }
  return runWorker(j)
 }
@@ -412,14 +469,16 @@ function configure(j){
 }
 function settings(j){
  clean(j);let {a,more}=j,id=j.id=j.engine.value,b=j.b=j.to.value
- more.replaceChildren();j.valid=tools.includes(id);j.q=90
+ more.replaceChildren();j.valid=tools.includes(id);j.q=90;j.updatePixels=null
  if(!j.valid){j.status.textContent=id?'未启用 '+labels[id]:'暂不支持该格式';sync();return}
  {
  let compress=id==='ff'&&'gif mp4 mov m4v mkv webm mp3 aac m4a opus ogg wma mp2 ac3'.split(' ').includes(b)||id==='browser'&&b==='gif'&&groups.video.includes(a)
+ const resizing=groups.image.includes(a)&&(groups.image.includes(b)||b==='pdf')
  if(compress||id==='im'||id==='heic'||id==='browser'&&['jpg','webp','pdf'].includes(b)){
- let r=el('div',null,more,'flex'),l=el('label',compress?'压缩程度':'画质',r),x=el('input',null,r),val=el('output',null,r,'tag');x.type='range';x.min=compress?0:1;x.max=100;x.value=compress?50:92;x.setAttribute('aria-label',l.textContent)
+ let r=el('div',null,more,resizing?'adjust':'flex'),l=el('label',compress?'压缩程度':'画质',r),x=el('input',null,r),val=el('output',null,r,'tag');x.type='range';x.min=compress?0:1;x.max=100;x.value=compress?50:92;x.setAttribute('aria-label',l.textContent)
  x.oninput=()=>{clean(j);j.q=+x.value;val.textContent=x.value+'%'+(id==='ff'&&['mp3','aac','m4a','opus','ogg','wma','mp2','ac3'].includes(b)?' · '+Math.round(256-x.value*1.92)+' kbps':'')};x.oninput()
  }
+ if(resizing)resolutionControl(j)
  if(id==='browser'&&['gif','webp','apng','avif'].includes(a)&&b!=='wav'||id==='im')el('small','动图或多页输入仅取首帧。',more)
  if(id==='browser'&&['pdf','jpg','bmp'].includes(b))el('small','透明区域填白。',more)
  if(id==='browser'&&['jpg','png'].includes(b)&&groups.video.includes(a))el('small','导出视频首帧。',more)
@@ -456,7 +515,7 @@ function report(j,blob,name){
 async function convert(j){
  let {a,b,f,q,id}=j,base=f.name.slice(0,-a.length-1),name=b==='原文件'?base+'.bin':!groups.archive.includes(a)&&['zip','gz'].includes(b)?f.name+'.'+b:base+'.'+b,blob
  current=j;j.note='';msg('正在转换…')
- if(id==='browser')blob=await browser(f,a,b,q)
+ if(id==='browser')blob=await browser(f,a,b,q,j)
  else {j.multi=false;blob=await moreFormats(j);if(j.multi)name=base+'.zip'}
  if(!blob?.size){msg('已停止');return}
  report(j,blob,name)

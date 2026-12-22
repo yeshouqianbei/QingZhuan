@@ -1,15 +1,25 @@
-self.onmessage=async({data:{id,input,b,q,bytes}})=>{
+self.onmessage=async({data:{id,input,b,q,bytes,scalePct=100}})=>{
 try{
- let data
+ let data,source
  if(id==='im'){
- const {initializeImageMagick,ImageMagick,MagickFormat}=await import('./vendor/im/index.js')
+ const {initializeImageMagick,ImageMagick,MagickFormat,MagickGeometry}=await import('./vendor/im/index.js')
  const response=await fetch('./vendor/im/magick.wasm')
  if(!response.ok)throw Error('未找到图像运行库')
  await initializeImageMagick(new Uint8Array(await response.arrayBuffer()))
  const kind={jpg:'Jpeg',tif:'Tiff',webp:'WebP',jp2:'Jp2'}[b]||b
  let format=Object.entries(MagickFormat).find(([key])=>key.toLowerCase()===kind.toLowerCase())?.[1]
  if(!format)throw Error('此编码器不支持该输出')
- ImageMagick.read(new Uint8Array(bytes),im=>{im.quality=q;im.write(format,buf=>{data=buf.slice()})})
+ ImageMagick.read(new Uint8Array(bytes),im=>{
+  im.autoOrient()
+  source=[im.width,im.height]
+  const k=scalePct/100*(b==='ico'?Math.min(1,256/Math.max(...source)):1)
+  if(k<1){
+   const size=new MagickGeometry(...source.map(n=>Math.max(1,Math.round(n*k))))
+   size.ignoreAspectRatio=true
+   im.resize(size)
+  }
+  im.quality=q;im.write(format,buf=>{data=buf.slice()})
+ })
  }else{
  const {default:Seven}=await import('./vendor/seven/7zz.es6.js')
  let make=()=>Seven({locateFile:path=>new URL('./vendor/seven/'+path,self.location.href).href,noInitialRun:true,print:()=>{},printErr:()=>{}})
@@ -35,6 +45,6 @@ try{
  data=dst.FS.readFile('/result.'+b)
  }
  if(!data?.length)throw Error('未生成文件')
- self.postMessage({data},[data.buffer])
+ self.postMessage({data,source},[data.buffer])
 }catch(e){self.postMessage({error:e.message||String(e)})}
 }
