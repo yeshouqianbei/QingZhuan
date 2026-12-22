@@ -30,6 +30,7 @@ async function bundle(deps,emit,log){
  if(!Number.isSafeInteger(len)||len<0||i+512+len>tar.length)throw Error('包结构不完整：'+name)
  let dst=Object.hasOwn(paths,file)?paths[file]:/^(?:license|copying|notice|unrarlicense)(\.[a-z]+)?$/i.test(file)?file:null
  if(folder==='heic'&&file==='dist/heic2any.js'&&missing.size){dst='heic2any.min.js';missing.clear()}else if(folder==='heic'&&file==='dist/heic2any.min.js'&&!missing.size)dst=null
+ if(folder==='pdf'&&/^cmaps\/[a-z0-9._-]+$/i.test(file))dst=file
  if(folder==='pdf'&&/^standard_fonts\/[a-z0-9._-]+$/i.test(file))dst=file
  if(dst){
  let data=tar.subarray(i+512,i+512+len)

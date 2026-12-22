@@ -262,7 +262,7 @@ function wordProgress(t){if(cancel)bad('已停止');msg(t)}
 async function fromPDF(j){
  const lib=await import('./vendor/pdf/pdf.min.mjs')
  lib.GlobalWorkerOptions.workerSrc=new URL('vendor/pdf/pdf.worker.min.mjs',document.baseURI).href
- let doc=await lib.getDocument({data:await j.f.arrayBuffer(),isEvalSupported:false,standardFontDataUrl:new URL('vendor/pdf/standard_fonts/',document.baseURI).href}).promise
+ let doc=await lib.getDocument({data:await j.f.arrayBuffer(),isEvalSupported:false,cMapUrl:new URL('vendor/pdf/cmaps/',document.baseURI).href,cMapPacked:true,standardFontDataUrl:new URL('vendor/pdf/standard_fonts/',document.baseURI).href}).promise
  let output=[],total=0
  try{
  if(j.b==='docx'){

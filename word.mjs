@@ -74,9 +74,9 @@ export async function pdfToWord(doc,lib,mode,progress){
 function textLayer(pdf){
  const {PDFName, PDFString}=PDFLib,ctx=pdf.context
  const descriptor=ctx.register(ctx.obj({Type:'FontDescriptor',FontName:'STSong-Light',Flags:4,FontBBox:[-250,-250,1100,1100],Ascent:880,Descent:-120,CapHeight:700,ItalicAngle:0,StemV:80}))
- const descendant=ctx.register(ctx.obj({Type:'Font',Subtype:'CIDFontType0',BaseFont:'STSong-Light',CIDSystemInfo:{Registry:PDFString.of('Adobe'),Ordering:PDFString.of('GB1'),Supplement:4},FontDescriptor:descriptor,DW:1000}))
+ const descendant=ctx.register(ctx.obj({Type:'Font',Subtype:'CIDFontType0',BaseFont:'STSong-Light',CIDSystemInfo:{Registry:PDFString.of('Adobe'),Ordering:PDFString.of('Identity'),Supplement:0},FontDescriptor:descriptor,DW:1000}))
  const cmap=ctx.register(ctx.flateStream('/CIDInit /ProcSet findresource begin\n12 dict begin\nbegincmap\n/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def\n/CMapName /TextUnicode def\n/CMapType 2 def\n1 begincodespacerange\n<0000> <FFFF>\nendcodespacerange\n2 beginbfrange\n<0000> <D7FF> <0000>\n<E000> <FFFF> <E000>\nendbfrange\nendcmap\nCMapName currentdict /CMap defineresource pop\nend end'))
- const font=ctx.register(ctx.obj({Type:'Font',Subtype:'Type0',BaseFont:'STSong-Light',Encoding:'UniGB-UCS2-H',DescendantFonts:[descendant],ToUnicode:cmap}))
+ const font=ctx.register(ctx.obj({Type:'Font',Subtype:'Type0',BaseFont:'STSong-Light',Encoding:'Identity-H',DescendantFonts:[descendant],ToUnicode:cmap}))
  return (page,lines,top,bottom,sx,sy,ph,offset)=>{
   page.node.setFontDictionary(PDFName.of('SearchText'),font)
   let ops='q\nBT\n3 Tr\n'
@@ -131,6 +131,35 @@ export async function wordToPDF(file,progress){
   await docx.renderAsync(await file.arrayBuffer(),root,inner.head,{inWrapper:true,breakPages:true,ignoreLastRenderedPageBreak:false,renderAltChunks:false,useBase64URL:true,renderHeaders:true,renderFooters:true,ignoreFonts:false})
   await inner.fonts.ready
   await Promise.all([...inner.images].map(im=>im.decode().catch(()=>{})))
+  // Some Word section breaks produce consecutive article elements inside a single page.
+  for(const section of root.querySelectorAll('section.docx')){
+    const articles=[...section.querySelectorAll(':scope > article')]
+    if(articles.length>1){
+      for(const article of articles){
+        const copy=section.cloneNode(false)
+        for(const node of section.children)if(node===article||node.tagName!=='ARTICLE')copy.append(node.cloneNode(true))
+        section.before(copy)
+      }
+      section.remove()
+    }
+  }
+  // Normalize embedded images to same-origin raster data for the canvas renderer.
+  for(const img of [...root.querySelectorAll('img')]){
+    try{
+      await img.decode()
+      let w=img.naturalWidth,h=img.naturalHeight
+      const k=Math.min(1,3200/Math.max(w,h)),pic=inner.createElement('canvas')
+      pic.width=Math.max(1,Math.round(w*k));pic.height=Math.max(1,Math.round(h*k))
+      pic.getContext('2d').drawImage(img,0,0,pic.width,pic.height)
+      const marker=inner.createElement('span'),bounds=img.getBoundingClientRect()
+      marker.style.cssText=img.style.cssText
+      marker.style.display='inline-block'
+      marker.style.width=(bounds.width||w)+'px';marker.style.height=(bounds.height||h)+'px'
+      marker.style.background='url("'+pic.toDataURL('image/png')+'") center/100% 100% no-repeat'
+      marker.className='rendered-figure'
+      img.replaceWith(marker);pic.width=pic.height=1
+    }catch{throw Error('文档图片无法解码，请将图片转为 PNG 或 JPG 后重试')}
+  }
   const sections=[...root.querySelectorAll('section.docx')]
   if(!sections.length)throw Error('无法识别 Word 页面，请确认是有效的 DOCX 文件')
   const pdf=await PDFLib.PDFDocument.create(),overlay=textLayer(pdf)
@@ -142,7 +171,7 @@ export async function wordToPDF(file,progress){
    const height=Math.max(section.scrollHeight,section.getBoundingClientRect().height)
    const lines=readLines(section),bounds=section.getBoundingClientRect()
    console.log('Render:',width,height,ph,JSON.stringify(lines.slice(0,6)));const obstacles=lines.map(l=>[l.y,l.y+l.h])
-   for(let el of section.querySelectorAll('img,tr,svg')){
+   for(let el of section.querySelectorAll('.rendered-figure,tr,svg')){
      const r=el.getBoundingClientRect();obstacles.push([r.top-bounds.top,r.bottom-bounds.top])
    }
    const scale=Math.min(2,2800/width,3600/ph)
