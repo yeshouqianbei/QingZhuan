@@ -1,21 +1,35 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>转换文件</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101b2d;color:#fcfaf5;font:14px/1.65 system-ui,"Microsoft Yahei",sans-serif;min-height:100vh}
+*{box-sizing:border-box}body{margin:0;background:#101b2d;color:#fcfaf5;font:14px/1.65 system-ui,"Microsoft Yahei",sans-serif;min-height:100svh;display:grid;place-items:center;padding:clamp(24px,6svh,64px) 0}
 #art{position:fixed;inset:0;z-index:-1;opacity:.92;background-color:#34435d;background-image:linear-gradient(180deg,rgba(12,20,45,.08),transparent 45%,rgba(13,21,40,.15)),url("./wallpaper.webp"),radial-gradient(ellipse at 56% 30%,#93a6bf,#455873 55%,#1a2135);background-position:50% 48%;background-size:cover;background-repeat:no-repeat}
-.line,.tools,.flex{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.line,.flex{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .line{justify-content:space-between}
 
-main{width:min(820px,94%);margin:clamp(48px,calc(50svh - 232px),260px) auto 60px}
-section,details{background:rgba(17,30,54,.68);border:1px solid #fff3;box-shadow:0 20px 60px #101e3933;border-radius:24px;padding:clamp(18px,4vw,34px);backdrop-filter:blur(9px) saturate(115%);-webkit-backdrop-filter:blur(9px) saturate(115%);margin-bottom:16px}
-details{padding:16px 24px;border-radius:16px;font-size:13px;color:#d6dfef}summary{cursor:pointer;color:#fff;font-size:14px}details[open] summary{margin-bottom:14px}
-button,input,select,a{font:inherit;color:inherit;outline-offset:4px}button,select,input:not([type=range]),a{padding:8px 14px;background:#ffffff0f;border:1px solid #ffffff24;border-radius:10px}button,a,select{cursor:pointer;text-decoration:none}option,optgroup{color:white;background:#243349}button:hover,a:hover{background-color:#ffffff26}button:disabled,select:disabled{cursor:default;opacity:.45}h1{margin:0;font-size:27px;letter-spacing:1px}small,footer{font-size:12px;color:#e5effc}footer{text-align:center;text-shadow:0 1px 5px #0a183b,0 0 12px #0a183b;color:#fff;font-weight:500}#drop{display:grid;justify-items:center;gap:10px;border:1.5px dashed #b0ecf67a;border-radius:17px;background:#0001;padding:32px 12px;margin:22px 0 16px;text-align:center}#drop.over{background:#85ddeb24}.gold,#pick{background:#a9ebf5;color:#1b2434;font-weight:650;border:0;padding:12px 26px;font-size:16px}#pick{display:flex;align-items:center;gap:12px;padding:15px 34px}button.gold:hover,#pick:hover{background:#c5f7ff}.tag{color:#bdeff9;font-size:13px}#jobs{margin:12px 0;overflow-wrap:anywhere}.job{border-top:1px solid #fff2;padding:14px 0}.job b{flex:1;min-width:125px;font-weight:500}.job small{display:block}.job select{font-size:13px;padding:8px;max-width:100%}.job a{color:#bdeff9;display:inline-block;margin:6px 0}.job img,.job video{max-width:100%;max-height:165px;display:block;border-radius:8px;margin:8px 0}.job audio{max-width:100%}.note{color:#bdeff9;font-size:13px;margin:6px 0}.controls{margin:10px 0}.controls label{color:#e6e9f2;font-size:13px}input[type=range]{accent-color:#bdeff9;max-width:45vw}input::placeholder{color:#b6c1cf}.tools{margin-top:12px;gap:7px}.tools button{padding:6px 11px;font-size:13px}#catalog{max-height:250px;overflow:auto;line-height:2.1}#catalog b{color:#bdeff9}#catalog p{margin:9px 0;word-spacing:5px}#info{line-height:2.2}.dim{color:#acb9ce}#search{max-width:100%}#batch{margin-top:16px}#banner{font-size:13px;margin-top:12px;color:#bdeff9}#banner:empty{display:none}[hidden]{display:none!important}@media(max-width:580px){h1{font-size:23px}main{margin-top:clamp(40px,15svh,138px)}#art{background-position:50% 52%}section,details{background-color:rgba(16,29,53,.71)}.job b{flex-basis:100%}section{border-radius:18px}.line{gap:6px}#drop{padding:26px 6px}}
+main{width:min(704px,92%);min-width:0;position:relative}
+section,details{
+ background:linear-gradient(125deg,rgba(32,51,80,.42),rgba(12,27,53,.50));
+ border:1px solid #edfbff55;box-shadow:inset 0 1px 0 #ffffff22,0 15px 48px #0b18322b;
+ border-radius:24px;padding:clamp(20px,4vw,32px);
+ backdrop-filter:blur(7px) saturate(112%);-webkit-backdrop-filter:blur(7px) saturate(112%);
+ margin-bottom:14px;text-shadow:0 1px 4px #0616299e
+}
+section:has(.job),details[open]{background-color:rgba(11,25,51,.28)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){section,details{background-color:#182c4a73}}
+details{padding:0 22px;border-radius:16px;font-size:13px;color:#eef6ff}
+details[open]{padding-bottom:18px}
+summary{cursor:pointer;color:#fff;font-size:14px;list-style:none;display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";border:solid currentColor;border-width:0 1.5px 1.5px 0;width:7px;height:7px;transform:rotate(45deg);margin:0 4px 4px;transition:transform .18s}
+details[open] summary::after{transform:rotate(225deg);margin-top:6px}details[open] summary{margin-bottom:14px}
+button,input,select,a{font:inherit;color:inherit;outline-offset:4px}button,select,input:not([type=range]),a{padding:8px 14px;background:#ffffff0f;border:1px solid #ffffff24;border-radius:10px}button,a,select{cursor:pointer;text-decoration:none}option,optgroup{color:white;background:#243349}button:hover,a:hover{background-color:#ffffff26}button:disabled,select:disabled{cursor:default;opacity:.45}h1{margin:0;font-size:24px;line-height:1.4;font-weight:600;letter-spacing:.05em;text-align:center;color:white}small,footer{font-size:13px;color:#f4f9ff}footer{text-align:center;text-shadow:0 1px 4px #0a183b,0 0 10px #0a183b;color:white;font-size:12px;letter-spacing:.04em;font-weight:500}#drop{display:grid;justify-items:center;gap:13px;border:1px dashed #def8ff9e;border-radius:16px;background:#10244012;padding:clamp(28px,5vh,46px) 12px;margin:20px 0 0;text-align:center;transition:background .2s,border-color .2s}
+#drop:hover,#drop.over{background:#9de6ff17;border-color:#e3faff}
+#jobs:empty{display:none}.gold,#pick{background:#a9ebf5;color:#1b2434;font-weight:650;border:0;padding:12px 26px;font-size:16px}#pick{display:flex;align-items:center;gap:10px;padding:14px 34px;border-radius:14px;background:linear-gradient(115deg,#d6f8ff,#9fe8f5);box-shadow:inset 0 1px 0 #fff9,0 5px 18px #081c3836;transition:box-shadow .18s,transform .18s}#pick:hover{transform:translateY(-1px);box-shadow:0 7px 25px #8fe9ff33}#pick:active{transform:translateY(0)}button.gold:hover,#pick:hover{background:#c5f7ff}.tag{color:#bdeff9;font-size:13px}#jobs{margin:12px 0;overflow-wrap:anywhere}.job{border-top:1px solid #fff2;padding:14px 0}.job b{flex:1;min-width:125px;font-weight:500}.job small{display:block}.job select{font-size:13px;padding:8px;max-width:100%}.job a{color:#bdeff9;display:inline-block;margin:6px 0}.job img,.job video{max-width:100%;max-height:165px;display:block;border-radius:8px;margin:8px 0}.job audio{max-width:100%}.note{color:#bdeff9;font-size:13px;margin:6px 0}.controls{margin:10px 0}.controls label{color:#e6e9f2;font-size:13px}input[type=range]{accent-color:#bdeff9;max-width:45vw}input::placeholder{color:#b6c1cf}#catalog{max-height:250px;overflow:auto;line-height:2.1}#catalog b{color:#bdeff9}#catalog p{margin:9px 0;word-spacing:5px}#info{line-height:2.2}.dim{color:#acb9ce}#search{max-width:100%}#batch{margin-top:16px}#banner{font-size:13px;margin-top:12px;color:#bdeff9}#banner:empty{display:none}[hidden]{display:none!important}@media(max-width:580px){h1{font-size:23px}#art{background-position:50% 52%}section,details{background-color:rgba(16,29,53,.06)}.job b{flex-basis:100%}section{border-radius:18px}.line{gap:6px}#drop{padding:26px 6px}}
 </style></head>
 <body><div id="art"></div>
 <input type=file multiple id="files" hidden><video id="v" muted preload="auto" playsinline hidden></video>
 <main><section>
-<div class="line"><h1>转换文件</h1><span class="tag" id="state">● 浏览器内转换</span></div>
+<h1>转换文件</h1>
 <div id="drop"><button id="pick"><svg width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M2 19V5h7l3 3h10v11z"/><path d="M2 10h20"/></svg>选择文件</button><small id="hint">或拖放到这里，支持批量添加</small></div>
-<div id="quick" class="tools"></div>
 <div id="banner" role="status"></div><div id="jobs"></div>
 <div id="batch" class="line" hidden><div class=flex><button id="clear">清空</button><button id="all" hidden>打包下载 ↓</button></div><button class="gold" id="go">开始转换 →</button></div>
 </section>
@@ -323,7 +337,7 @@ async function moreFormats(j){
 
 
 const $=id=>document.getElementById(id),json=id=>JSON.parse($(id).textContent),v=$('v'),routes=json('routes')
-let cancel=false,busy=false,current,tools=Object.keys(routes),jobs=[],preset=null
+let cancel=false,busy=false,current,tools=Object.keys(routes),jobs=[]
 const labels={browser:'浏览器',im:'图像引擎',heic:'HEIC 解码',ff:'音视频引擎',seven:'压缩包引擎',pd:'PDF 引擎',doc:'文档正文',sheet:'电子表格'},names=['图片','视频','音频','文档','电子书','压缩包']
 function save(blob,name){let a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 const notice=s=>$('banner').textContent=s,msg=s=>current.status.textContent=s,size=n=>n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB'
@@ -346,18 +360,15 @@ function lookup(){
  $('info').textContent='已启用：'+tools.map(k=>labels[k]).join('、')+'。上方为识别目录，输入扩展名查看具体输出。'
 }
 $('search').oninput=lookup;lookup()
-for(let [a,b] of [['webp','png'],['mp4','gif'],['jpg','pdf'],['mp4','mp3'],['ogg','mp3'],['flac','mp3'],['docx','pdf'],['rar','zip']]){
- let x=el('button',(a+' → '+b).toUpperCase(),$('quick'));x.onclick=()=>{preset=[a,b];$('files').click()}
-}
-$('pick').onclick=()=>{preset=null;$('files').click()}
+$('pick').onclick=()=>{$('files').click()}
 $('files').onchange=e=>{add(e.target.files);e.target.value=''}
-for(let t of ['dragover','dragleave','drop'])$('drop').addEventListener(t,e=>{e.preventDefault();$('drop').classList.toggle('over',t==='dragover');if(t==='drop'){preset=null;add(e.dataTransfer.files)}})
+for(let t of ['dragover','dragleave','drop'])$('drop').addEventListener(t,e=>{e.preventDefault();$('drop').classList.toggle('over',t==='dragover');if(t==='drop'){add(e.dataTransfer.files)}})
 function add(files){
  if(busy)return;notice('')
  for(let f of files){
  let a=extension(f.name);if(['ncm','mflac','mgg','tkm','kgm','vpr'].includes(a)||a.startsWith('qmc')){notice('不支持加密音频，请使用普通 MP3、OGG、FLAC 或 WAV 文件。');continue}
  if(!/^[a-z0-9]{1,16}(\.[a-z0-9]{1,8})?$/.test(a)){notice('请使用带有有效扩展名的文件。');continue}
- let j={f,a,want:preset?.[0]===a?preset[1]:null};jobs.push(j)
+ let j={f,a};jobs.push(j)
  j.node=el('div',null,$('jobs'),'job');let row=el('div',null,j.node,'line'),title=el('b',f.name,row);el('small',size(f.size),title)
  j.to=el('select',null,row);j.to.title='输出格式';j.engine=el('select',null,row);j.engine.title='转换工具'
  let del=el('button','×',row);del.title='移除';del.onclick=()=>{if(!busy){clean(j);j.node.remove();jobs=jobs.filter(x=>x!==j);sync()}}
@@ -369,7 +380,7 @@ function add(files){
 function sync(){$('batch').hidden=!jobs.length;$('all').hidden=!jobs.some(j=>j.blob);$('go').disabled=!busy&&!jobs.some(j=>j.valid&&!j.link);$('go').textContent=busy?'停止后续任务':'开始转换 →'}
 function clean(j){if(j.blob)URL.revokeObjectURL(j.link);j.link=j.blob=null;j.result.replaceChildren();j.status.textContent='';sync()}
 function configure(j){
- let {a,to,engine}=j,m=options(a),preferred=j.want||({jpg:'png',jpeg:'png',png:'jpg',webp:'png',mp4:'gif',mov:'mp4',ogg:'mp3',flac:'mp3',m4a:'mp3',aac:'mp3',opus:'mp3',docx:'pdf',pdf:'jpg',gif:'mp4',heic:'jpg',rar:'zip',xlsx:'csv',pptx:'pdf',csv:'json',tsv:'json',json:'csv',epub:'pdf',zip:'tar.gz'}[a])
+ let {a,to,engine}=j,m=options(a),preferred=({jpg:'png',jpeg:'png',png:'jpg',webp:'png',mp4:'gif',mov:'mp4',ogg:'mp3',flac:'mp3',m4a:'mp3',aac:'mp3',opus:'mp3',docx:'pdf',pdf:'jpg',gif:'mp4',heic:'jpg',rar:'zip',xlsx:'csv',pptx:'pdf',csv:'json',tsv:'json',json:'csv',epub:'pdf',zip:'tar.gz'}[a])
  if(!m.has(preferred))preferred=null
  let supported=[...m.keys()].sort((x,y)=>Number(m.get(y).some(id=>tools.includes(id)))-Number(m.get(x).some(id=>tools.includes(id))))
  to.replaceChildren()
@@ -423,7 +434,7 @@ async function convert(j){
 $('go').onclick=async()=>{
  if(busy){cancel=true;stopWorker?.();$('go').textContent='正在停止…';return}
  let todo=jobs.filter(j=>!j.link&&j.valid)
- busy=true;cancel=false;sync();let controls=document.querySelectorAll('#jobs button,#jobs select,#jobs input,#quick button,#clear,#pick,#all');controls.forEach(x=>x.disabled=true)
+ busy=true;cancel=false;sync();let controls=document.querySelectorAll('#jobs button,#jobs select,#jobs input,#clear,#pick,#all');controls.forEach(x=>x.disabled=true)
  try{for(let j of todo){if(cancel)break;try{await convert(j)}catch(e){j.status.textContent='转换失败 · '+e.message}}}
  finally{busy=false;controls.forEach(x=>x.disabled=false);sync()}
 }
