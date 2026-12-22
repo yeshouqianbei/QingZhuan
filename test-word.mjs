@@ -47,22 +47,29 @@ try{
   }
   const converted=await run(file)
   let pdf=await pdfLib.getDocument({data:await converted.blob.arrayBuffer(),isEvalSupported:false}).promise
-  let texts=[],red=0
+  let texts=[],red=0,dark=0
   for(let i=1;i<=pdf.numPages;i++){
    let p=await pdf.getPage(i)
    texts.push((await p.getTextContent()).items.map(x=>x.str).join(''))
    let view=p.getViewport({scale:1});canvas.width=view.width;canvas.height=view.height
    await p.render({canvasContext:g,viewport:view}).promise
    let data=g.getImageData(0,0,canvas.width,canvas.height).data
-   for(let k=0;k<data.length;k+=4)if(data[k]>180&&data[k+1]<100)red++
+   for(let k=0;k<data.length;k+=4){if(data[k]>180&&data[k+1]<100)red++;if(data[k]<100&&data[k+1]<100&&data[k+2]<100)dark++}
   }
   let pdfFile=new File([converted.blob],'test.pdf')
   const back=await run(pdfFile),book=await JSZip.loadAsync(back.blob)
   const content=await book.file('word/document.xml').async('string')
   let exact=await run(pdfFile,'layout'),pics=await JSZip.loadAsync(exact.blob)
-  return {target:converted.name,reverse:back.name,texts,red,editable:content.includes('中文测试')&&content.includes('TableCell'),images:Object.keys(pics.files).filter(x=>x.endsWith('.jpg')).length}
+  const mixed=await PDFLib.PDFDocument.load(await converted.blob.arrayBuffer())
+  const scan=mixed.addPage([595,842])
+  scan.drawImage(await mixed.embedJpg(await pics.file('word/media/page1.jpg').async('uint8array')),{x:0,y:0,width:595,height:842})
+  const third=await run(new File([await mixed.save()],'mixed.pdf'))
+  const mixedBook=await JSZip.loadAsync(third.blob)
+  const mixedText=await mixedBook.file('word/document.xml').async('string')
+  const fallback=mixedText.includes('中文测试')&&mixedText.includes('r:embed="img3"')&&!!mixedBook.file('word/media/page3.jpg')&&!mixedBook.file('word/media/page1.jpg')
+  return {dark,fallback,target:converted.name,reverse:back.name,texts,red,editable:content.includes('中文测试')&&content.includes('TableCell'),images:Object.keys(pics.files).filter(x=>x.endsWith('.jpg')).length}
  })
  console.log('Word check:',JSON.stringify(result))
  assert.equal(result.target,'report.pdf');assert.equal(result.reverse,'test.docx')
- assert.equal(result.texts.length,2);assert(result.red>2000);assert(result.editable);assert.equal(result.images,2)
+ assert.equal(result.texts.length,2);assert(result.red>2000);assert(result.editable);assert.equal(result.images,2);assert(result.dark>100);assert(result.fallback)
 }finally{if(browser)await browser.close();server.close()}

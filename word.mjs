@@ -170,7 +170,7 @@ export async function wordToPDF(file,progress){
    const width=section.getBoundingClientRect().width,ph=parseFloat(style.minHeight)||width*1.414
    const height=Math.max(section.scrollHeight,section.getBoundingClientRect().height)
    const lines=readLines(section),bounds=section.getBoundingClientRect()
-   console.log('Render:',width,height,ph,JSON.stringify(lines.slice(0,6)));const obstacles=lines.map(l=>[l.y,l.y+l.h])
+   const obstacles=lines.map(l=>[l.y,l.y+l.h])
    for(let el of section.querySelectorAll('.rendered-figure,tr,svg')){
      const r=el.getBoundingClientRect();obstacles.push([r.top-bounds.top,r.bottom-bounds.top])
    }
