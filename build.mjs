@@ -131,12 +131,29 @@ for(const f of ['index.html','media-worker.js','format-worker.js']){
 console.log('Static site ready: dist/')
 
 import {createHash} from 'node:crypto'
-const src='https://i0.hdslb.com/bfs/new_dyn/3acec5ef0f94cfe8f337d4876e5eea6d36081646.jpg'
-for(const variant of ['@384w.webp','@2048w.webp','@.webp','']){
- const res=await fetch(src+variant,{signal:AbortSignal.timeout(15000)})
- if(!res.ok){console.log('Preview unavailable',variant,res.status);continue}
- const data=Buffer.from(await res.arrayBuffer())
- console.log('Artwork',variant,data.length,res.headers.get('Content-Type'),createHash('sha256').update(data).digest('hex'))
- if(variant==='@384w.webp'&&data.length<42000&&data.toString('ascii',8,12)==='WEBP')console.log('Preview: '+data.toString('base64'))
- 
+// Keep a verified, same-origin copy of the selected artwork in the Pages output.
+const artwork='https://i0.hdslb.com/bfs/new_dyn/3acec5ef0f94cfe8f337d4876e5eea6d36081646.jpg'
+const sources=[
+ ['@2048w.webp','b67f0958c6fbc07745ed8c191fe50da01cfab0931c965cdc360f03381055e952'],
+ ['@.webp','b56cf5090e942ccbd32fb121787e06c328ecf54cb6098a138491158aef806d0d'],
+ ['','8930da8a85e10d953e749b6355d6cb13c37a3b052840d7292db0bf6feb9919de']
+]
+async function installWallpaper(){
+ for(const [variant,checksum] of sources){
+   try{
+     const res=await fetch(artwork+variant,{signal:AbortSignal.timeout(30000)})
+     if(!res.ok)continue
+     const data=Buffer.from(await res.arrayBuffer())
+     if(createHash('sha256').update(data).digest('hex')!==checksum)continue
+     const file=variant?'wallpaper.webp':'wallpaper.jpg'
+     await writeFile('dist/'+file,data)
+     const html=await readFile('dist/index.html','utf8')
+     if(!html.includes('./wallpaper.webp')||/换背景|还原背景|qing-bg:/.test(html))throw Error('Unexpected wallpaper controls or path')
+     await writeFile('dist/index.html',html.replace('./wallpaper.webp','./'+file+'?v='+checksum.slice(0,10)))
+     console.log('Wallpaper verified:',file,data.length,'bytes')
+     return
+   }catch(e){console.warn(e.message)}
+ }
+ throw Error('Wallpaper download failed verification; keeping the existing deployment')
 }
+await installWallpaper()
