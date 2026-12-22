@@ -48,6 +48,8 @@ async function bundle(deps,emit,log){
  await emit('vendor/NOTICE.txt',encoder.encode(notices.join('\n\n')+'\n'))
 }
 const deps=[
+  ["docx-preview","0.3.6","word",{"dist/docx-preview.min.js":"docx-preview.min.js"}],
+  ["html2canvas","1.4.1","word",{"dist/html2canvas.min.js":"html2canvas.min.js"}],
   [
     "@ffmpeg/core",
     "0.12.10",
@@ -118,7 +120,7 @@ const deps=[
   ]
 ]
 await mkdir('dist',{recursive:true})
-for(const file of ['index.html','media-worker.js','format-worker.js','README.md'])await copyFile(file,'dist/'+file)
+for(const file of ['index.html','media-worker.js','format-worker.js','word.mjs','README.md'])await copyFile(file,'dist/'+file)
 await writeFile('dist/.nojekyll','')
 await bundle(deps,async(path,data)=>{
  await mkdir(dirname('dist/'+path),{recursive:true})
@@ -157,3 +159,7 @@ async function installWallpaper(){
  throw Error('Wallpaper download failed verification; keeping the existing deployment')
 }
 await installWallpaper()
+
+import {build} from 'esbuild'
+await build({entryPoints:['@mdgate/doc'],bundle:true,format:'esm',platform:'browser',outfile:'dist/vendor/word/legacy.mjs',minify:true,legalComments:'linked'})
+await copyFile('node_modules/@mdgate/doc/package.json','dist/vendor/word/legacy-package.json')

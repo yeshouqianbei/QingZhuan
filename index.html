@@ -38,9 +38,9 @@ button,input,select,a{font:inherit;color:inherit;outline-offset:4px}button,selec
 
 <footer>文件不上传 · 转换前请保留源文件</footer></main>
 
-<script type="application/json" id="routes">{"browser":[[["jpg","jpeg","png","bmp","webp","jfif","gif","avif","apng","ico","svg","jpe","jif"],["png","jpg","webp","bmp","ico","gif","pdf"]],[["mp4","m4v","mov","webm","ogv","mkv"],["gif","jpg","png","wav"]],[["mp3","wav","m4a","aac","ogg","flac","opus","weba","aiff"],["wav"]],[["txt","text","md","markdown","html","htm","json","csv","tsv","xml","log","rst"],["txt","html"]],[["csv","tsv"],["json","csv","tsv"]],[["json"],["csv","tsv","json"]],[["tar.gz","tgz","tar","zip"],["tar.gz","tgz","tar","zip"]],[["gz"],["原文件"]]],"ff":[[["3g2","3gp","3gpp","asf","avi","divx","dv","f4p","f4v","flv","h264","hevc","m1v","m2t","m2ts","m2v","m4s","m4v","mjpeg","mkv","mod","mov","mp4","mpeg","mpegts","mpg","mpv","mts","mxf","ogv","qt","rm","rmvb","swf","ts","vob","webm","wmv","wtv","xvid"],["mp4","mkv","mov","m4v","webm","avi","flv","wmv","mpg","mpeg","ts","3gp","ogv","gif","apng","jpg","png","webp","bmp","mp3","wav","flac","m4a","aac","ogg","opus","aiff","wma","mp2","ac3","au","caf"]],[["3ga","aac","ac3","aif","aifc","aiff","alac","amr","ape","au","caf","dts","flac","m4a","m4b","m4r","mka","mp1","mp2","mp3","oga","ogg","opus","ra","snd","spx","wav","wave","weba","wma","wv"],["mp3","wav","flac","m4a","aac","ogg","opus","aiff","wma","mp2","ac3","au","caf"]],[["gif","apng","webp"],["mp4","mkv","mov","m4v","webm","avi","flv","wmv","mpg","mpeg","ts","3gp","ogv","gif","apng","jpg","png","webp","bmp"]]],"im":[[["jpg","jpeg","png","webp","gif","bmp","tiff","tif","ico","tga","psd","ppm","pgm","pbm","pnm","pcx","dds","dib","hdr","xbm","xpm"],["png","jpg","webp","bmp","tiff","gif","ico","tga","ppm","pgm"]]],"heic":[[["heic","heif"],["jpg","png","webp","pdf"]]],"seven":[[["7z","arj","cab","cpio","iso","jar","lzh","rar","tar","zip","zst"],["zip","7z","tar"]]],"pd":[[["pdf"],["png","jpg","txt"]]],"doc":[[["docx","pptx","odt","odp","epub"],["txt","pdf"]],[["md","txt","csv","tsv"],["pdf"]]],"sheet":[[["xlsx"],["csv","tsv","json"]],[["csv","tsv"],["xlsx"]]]}</script>
+<script type="application/json" id="routes">{"browser":[[["jpg","jpeg","png","bmp","webp","jfif","gif","avif","apng","ico","svg","jpe","jif"],["png","jpg","webp","bmp","ico","gif","pdf"]],[["mp4","m4v","mov","webm","ogv","mkv"],["gif","jpg","png","wav"]],[["mp3","wav","m4a","aac","ogg","flac","opus","weba","aiff"],["wav"]],[["txt","text","md","markdown","html","htm","json","csv","tsv","xml","log","rst"],["txt","html"]],[["csv","tsv"],["json","csv","tsv"]],[["json"],["csv","tsv","json"]],[["tar.gz","tgz","tar","zip"],["tar.gz","tgz","tar","zip"]],[["gz"],["原文件"]]],"ff":[[["3g2","3gp","3gpp","asf","avi","divx","dv","f4p","f4v","flv","h264","hevc","m1v","m2t","m2ts","m2v","m4s","m4v","mjpeg","mkv","mod","mov","mp4","mpeg","mpegts","mpg","mpv","mts","mxf","ogv","qt","rm","rmvb","swf","ts","vob","webm","wmv","wtv","xvid"],["mp4","mkv","mov","m4v","webm","avi","flv","wmv","mpg","mpeg","ts","3gp","ogv","gif","apng","jpg","png","webp","bmp","mp3","wav","flac","m4a","aac","ogg","opus","aiff","wma","mp2","ac3","au","caf"]],[["3ga","aac","ac3","aif","aifc","aiff","alac","amr","ape","au","caf","dts","flac","m4a","m4b","m4r","mka","mp1","mp2","mp3","oga","ogg","opus","ra","snd","spx","wav","wave","weba","wma","wv"],["mp3","wav","flac","m4a","aac","ogg","opus","aiff","wma","mp2","ac3","au","caf"]],[["gif","apng","webp"],["mp4","mkv","mov","m4v","webm","avi","flv","wmv","mpg","mpeg","ts","3gp","ogv","gif","apng","jpg","png","webp","bmp"]]],"im":[[["jpg","jpeg","png","webp","gif","bmp","tiff","tif","ico","tga","psd","ppm","pgm","pbm","pnm","pcx","dds","dib","hdr","xbm","xpm"],["png","jpg","webp","bmp","tiff","gif","ico","tga","ppm","pgm"]]],"heic":[[["heic","heif"],["jpg","png","webp","pdf"]]],"seven":[[["7z","arj","cab","cpio","iso","jar","lzh","rar","tar","zip","zst"],["zip","7z","tar"]]],"pd":[[["pdf"],["docx","png","jpg","txt"]]],"doc":[[["docx","doc","pptx","odt","odp","epub"],["txt","pdf"]],[["md","txt","csv","tsv"],["pdf"]]],"sheet":[[["xlsx"],["csv","tsv","json"]],[["csv","tsv"],["xlsx"]]]}</script>
 <script>
-const groups={"image":["apng","avif","bmp","dds","dib","gif","hdr","heic","heif","ico","jfif","jif","jpe","jpeg","jpg","pbm","pcx","pgm","png","pnm","ppm","psd","svg","tga","tif","tiff","webp","xbm","xpm"],"video":["3g2","3gp","3gpp","asf","avi","divx","dv","f4p","f4v","flv","h264","hevc","m1v","m2t","m2ts","m2v","m4s","m4v","mjpeg","mkv","mod","mov","mp4","mpeg","mpegts","mpg","mpv","mts","mxf","ogv","qt","rm","rmvb","swf","ts","vob","webm","wmv","wtv","xvid"],"audio":["3ga","aac","ac3","aif","aifc","aiff","alac","amr","ape","au","caf","dts","flac","m4a","m4b","m4r","mka","mp1","mp2","mp3","oga","ogg","opus","ra","snd","spx","wav","wave","weba","wma","wv"],"document":["csv","docx","htm","html","json","log","markdown","md","odp","odt","pdf","pptx","rst","text","tsv","txt","xlsx","xml"],"ebook":["epub"],"archive":["7z","arj","cab","cpio","gz","iso","jar","lzh","rar","tar","tar.gz","tgz","zip","zst"]};
+const groups={"image":["apng","avif","bmp","dds","dib","gif","hdr","heic","heif","ico","jfif","jif","jpe","jpeg","jpg","pbm","pcx","pgm","png","pnm","ppm","psd","svg","tga","tif","tiff","webp","xbm","xpm"],"video":["3g2","3gp","3gpp","asf","avi","divx","dv","f4p","f4v","flv","h264","hevc","m1v","m2t","m2ts","m2v","m4s","m4v","mjpeg","mkv","mod","mov","mp4","mpeg","mpegts","mpg","mpv","mts","mxf","ogv","qt","rm","rmvb","swf","ts","vob","webm","wmv","wtv","xvid"],"audio":["3ga","aac","ac3","aif","aifc","aiff","alac","amr","ape","au","caf","dts","flac","m4a","m4b","m4r","mka","mp1","mp2","mp3","oga","ogg","opus","ra","snd","spx","wav","wave","weba","wma","wv"],"document":["csv","doc","docx","htm","html","json","log","markdown","md","odp","odt","pdf","pptx","rst","text","tsv","txt","xlsx","xml"],"ebook":["epub"],"archive":["7z","arj","cab","cpio","gz","iso","jar","lzh","rar","tar","tar.gz","tgz","zip","zst"]};
 const enc=new TextEncoder(),dec=new TextDecoder(),bytes=s=>enc.encode(s),u16=n=>[n&255,n>>>8&255],u32=n=>[...u16(n),...u16(n>>>16)]
 const crcTable=Array.from({length:256},(_,n)=>{for(let i=0;i<8;i++)n=(n&1)?0xedb88320^(n>>>1):n>>>1;return n})
 function crc(d){let a=-1;for(let v of d)a=crcTable[(a^v)&255]^(a>>>8);return (a^-1)>>>0}
@@ -258,12 +258,21 @@ async function runWorker(j){
  w.postMessage({id,input,output,args,b,q,bytes},[bytes])
  })
 }
+function wordProgress(t){if(cancel)bad('已停止');msg(t)}
 async function fromPDF(j){
  const lib=await import('./vendor/pdf/pdf.min.mjs')
  lib.GlobalWorkerOptions.workerSrc=new URL('vendor/pdf/pdf.worker.min.mjs',document.baseURI).href
  let doc=await lib.getDocument({data:await j.f.arrayBuffer(),isEvalSupported:false,standardFontDataUrl:new URL('vendor/pdf/standard_fonts/',document.baseURI).href}).promise
  let output=[],total=0
- try{for(let i=1;i<=doc.numPages;i++){
+ try{
+ if(j.b==='docx'){
+   await script('doc/jszip.min.js')
+   const {pdfToWord}=await import('./word.mjs')
+   const result=await pdfToWord(doc,lib,j.wordMode,wordProgress)
+   j.note=result.imageCount?' · '+result.imageCount+' 页以图片保留':' · 可编辑文字'
+   return result.blob
+ }
+ for(let i=1;i<=doc.numPages;i++){
  if(cancel)bad('已停止')
  msg('正在读取第 '+i+' / '+doc.numPages+' 页')
  let p=await doc.getPage(i)
@@ -328,7 +337,18 @@ async function moreFormats(j){
  if(j.f.size>limit)bad('扩展转换单文件限 256 MB')
  if(j.id==='pd')return fromPDF(j)
  if(j.id==='sheet')return sheet(j)
- if(j.id==='doc'){let t=await extracted(j);return j.b==='pdf'?asPDF(t):new Blob([t],{type:'text/plain;charset=utf-8'})}
+ if(j.a==='docx'&&j.b==='pdf'){
+ await script('doc/jszip.min.js')
+ await Promise.all([script('word/docx-preview.min.js'),script('word/html2canvas.min.js'),script('writer/pdf-lib.min.js')])
+ const {wordToPDF}=await import('./word.mjs')
+ return wordToPDF(j.f,wordProgress)
+ }
+ if(j.id==='doc'){let t
+ if(j.a==='doc'){
+ const {toMarkdown}=await import('./vendor/word/legacy.mjs')
+ t=await toMarkdown(new Uint8Array(await j.f.arrayBuffer()))
+ if(typeof t!=='string'||!t.trim())bad('无法提取旧版 DOC 正文，请另存为 DOCX 后重试')
+ }else t=await extracted(j);return j.b==='pdf'?asPDF(t):new Blob([t],{type:'text/plain;charset=utf-8'})}
  if(j.id==='heic'){
  await script('heic/heic2any.min.js');let image=await heic2any({blob:j.f,toType:'image/png'});return browser(Array.isArray(image)?image[0]:image,'png',j.b,j.q)
  }
@@ -338,7 +358,7 @@ async function moreFormats(j){
 
 const $=id=>document.getElementById(id),json=id=>JSON.parse($(id).textContent),v=$('v'),routes=json('routes')
 let cancel=false,busy=false,current,tools=Object.keys(routes),jobs=[]
-const labels={browser:'浏览器',im:'图像引擎',heic:'HEIC 解码',ff:'音视频引擎',seven:'压缩包引擎',pd:'PDF 引擎',doc:'文档正文',sheet:'电子表格'},names=['图片','视频','音频','文档','电子书','压缩包']
+const labels={browser:'浏览器',im:'图像引擎',heic:'HEIC 解码',ff:'音视频引擎',seven:'压缩包引擎',pd:'PDF 引擎',doc:'文档转换',sheet:'电子表格'},names=['图片','视频','音频','文档','电子书','压缩包']
 function save(blob,name){let a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 const notice=s=>$('banner').textContent=s,msg=s=>current.status.textContent=s,size=n=>n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB'
 function el(tag,text,parent,cls){let x=document.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;if(parent)parent.append(x);return x}
@@ -380,11 +400,11 @@ function add(files){
 function sync(){$('batch').hidden=!jobs.length;$('all').hidden=!jobs.some(j=>j.blob);$('go').disabled=!busy&&!jobs.some(j=>j.valid&&!j.link);$('go').textContent=busy?'停止后续任务':'开始转换 →'}
 function clean(j){if(j.blob)URL.revokeObjectURL(j.link);j.link=j.blob=null;j.result.replaceChildren();j.status.textContent='';sync()}
 function configure(j){
- let {a,to,engine}=j,m=options(a),preferred=({jpg:'png',jpeg:'png',png:'jpg',webp:'png',mp4:'gif',mov:'mp4',ogg:'mp3',flac:'mp3',m4a:'mp3',aac:'mp3',opus:'mp3',docx:'pdf',pdf:'jpg',gif:'mp4',heic:'jpg',rar:'zip',xlsx:'csv',pptx:'pdf',csv:'json',tsv:'json',json:'csv',epub:'pdf',zip:'tar.gz'}[a])
+ let {a,to,engine}=j,m=options(a),preferred=({jpg:'png',jpeg:'png',png:'jpg',webp:'png',mp4:'gif',mov:'mp4',ogg:'mp3',flac:'mp3',m4a:'mp3',aac:'mp3',opus:'mp3',docx:'pdf',doc:'pdf',pdf:'docx',gif:'mp4',heic:'jpg',rar:'zip',xlsx:'csv',pptx:'pdf',csv:'json',tsv:'json',json:'csv',epub:'pdf',zip:'tar.gz'}[a])
  if(!m.has(preferred))preferred=null
  let supported=[...m.keys()].sort((x,y)=>Number(m.get(y).some(id=>tools.includes(id)))-Number(m.get(x).some(id=>tools.includes(id))))
  to.replaceChildren()
- for(let b of supported)to.add(new Option((b===a?'重新编码 ':!groups.archive.includes(a)&&['zip','gz'].includes(b)?'打包 ':'')+b.toUpperCase()+(m.get(b).some(id=>tools.includes(id))?'':' · 扩展'),b))
+ for(let b of supported)to.add(new Option((b===a?'重新编码 ':!groups.archive.includes(a)&&['zip','gz'].includes(b)?'打包 ':'')+(b==='docx'?'Word (.docx)':b.toUpperCase())+(m.get(b).some(id=>tools.includes(id))?'':' · 扩展'),b))
  if(!supported.length)to.add(new Option('暂无可用格式',''))
  to.value=preferred||supported.find(b=>!['gz','zip'].includes(b))||supported[0]||''
  to.onchange=()=>{let ids=[...(m.get(to.value)||[])];engine.replaceChildren();for(let id of ids)engine.add(new Option(labels[id]+(tools.includes(id)?'':' · 未启用'),id));engine.value=ids.find(id=>tools.includes(id))||ids[0];settings(j)}
@@ -405,7 +425,17 @@ function settings(j){
  if(id==='browser'&&['jpg','png'].includes(b)&&groups.video.includes(a))el('small','导出视频首帧。',more)
  if(id==='browser'&&b==='html')el('small','以纯文本排版，不解析标记。',more)
  if(id==='browser'&&groups.archive.includes(a))el('small','仅保留普通文件，最多展开 256 MB，不保留空目录和权限。',more)
- if(id==='seven')el('small','仅保留普通文件，最多 500 个文件，展开限 512 MB。',more);if(id==='doc')el('small','仅提取正文，按段落重新分页。PDF 为图片页，不保留原排版和插图。',more);if(id==='sheet')el('small','仅读取第一张工作表，按文本转换。',more);if(id==='pd'&&b!=='txt')el('small','多页 PDF 的结果将打包成 ZIP。',more)
+ if(id==='seven')el('small','仅保留普通文件，最多 500 个文件，展开限 512 MB。',more);
+ if(id==='pd'&&b==='docx'){
+   let row=el('div',null,more,'flex')
+   const mode=el('select',null,row);mode.setAttribute('aria-label','Word 输出模式')
+   mode.add(new Option('可编辑文字','edit'));mode.add(new Option('保留原版式','layout'))
+   const tip=el('small',null,more);tip.style.display='block';tip.style.marginTop='8px'
+   mode.value=j.wordMode||'edit'
+   mode.onchange=()=>{clean(j);j.wordMode=mode.value;tip.textContent=j.wordMode==='layout'?'整页作为图片插入 Word，保留图表和排版，文字不可编辑。':'提取文字并按页重排。无文字层的页面以图片保留，图表请选「保留原版式」。';sync()}
+   mode.onchange()
+ }
+ if(id==='doc'&&b==='pdf')el('small',a==='docx'?'保留常见表格和图片，字体与分页可能略有变化。':'仅提取正文并重新分页，不保留原排版和插图。',more);if(id==='sheet')el('small','仅读取第一张工作表，按文本转换。',more);if(id==='pd'&&['jpg','png'].includes(b))el('small','多页 PDF 的结果将打包成 ZIP。',more)
  }
  sync()
 }
@@ -421,11 +451,11 @@ function report(j,blob,name){
  }
  let link=el('a','下载 '+name+' · '+size(blob.size),j.result);link.href=j.link
  link.download=name
- msg('转换完成')
+ msg('转换完成'+(j.note||''))
 }
 async function convert(j){
  let {a,b,f,q,id}=j,base=f.name.slice(0,-a.length-1),name=b==='原文件'?base+'.bin':!groups.archive.includes(a)&&['zip','gz'].includes(b)?f.name+'.'+b:base+'.'+b,blob
- current=j;msg('正在转换…')
+ current=j;j.note='';msg('正在转换…')
  if(id==='browser')blob=await browser(f,a,b,q)
  else {j.multi=false;blob=await moreFormats(j);if(j.multi)name=base+'.zip'}
  if(!blob?.size){msg('已停止');return}
