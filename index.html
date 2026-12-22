@@ -1,0 +1,437 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>轻转 · 文件转换器</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101b2d;color:#fcfaf5;font:14px/1.65 system-ui,"Microsoft Yahei",sans-serif;min-height:100vh}
+#art{position:fixed;inset:0;z-index:-1;opacity:.9;background:radial-gradient(ellipse at 75% -25%,#c48b58,transparent 53%),radial-gradient(ellipse at 8% 55%,#315474,transparent 58%),#11192b;background-size:cover;background-position:50% 35%}
+header,nav,.line,.tools,.flex{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.line{justify-content:space-between}header{padding:18px 5%;background:#0c162472;backdrop-filter:blur(18px);border-bottom:1px solid #fff2}
+.brand{font-size:21px;letter-spacing:2px;color:#ffe5bc}.brand i{display:inline-block;padding:1px 7px;background:#ffda9b;color:#172235;border-radius:10px;margin-right:9px;font-style:normal}
+main{width:min(820px,94%);margin:clamp(45px,15vh,180px) auto 60px}
+section,details{background:#101b30c4;border:1px solid #fff3;box-shadow:0 20px 70px #0002;border-radius:24px;padding:clamp(18px,4vw,34px);backdrop-filter:blur(20px);margin-bottom:16px}
+details{padding:16px 24px;border-radius:16px;font-size:13px;color:#d6dfef}summary{cursor:pointer;color:#fff;font-size:14px}details[open] summary{margin-bottom:14px}
+button,input,select,a{font:inherit;color:inherit;outline-offset:4px}button,select,input:not([type=range]),a{padding:8px 14px;background:#ffffff0f;border:1px solid #ffffff24;border-radius:10px}button,a,select{cursor:pointer;text-decoration:none}option,optgroup{color:white;background:#243349}button:hover,a:hover{background-color:#ffffff26}button:disabled,select:disabled{cursor:default;opacity:.45}nav button{font-size:13px}h1{margin:0;font-size:27px;letter-spacing:1px}small,footer{font-size:12px;color:#c5d0e2}footer{text-align:center}#drop{display:grid;justify-items:center;gap:10px;border:1.5px dashed #edcf9c7a;border-radius:17px;background:#0001;padding:32px 12px;margin:22px 0 16px;text-align:center}#drop.over{background:#e3b56824}.gold,#pick{background:#f6ce91;color:#1b2434;font-weight:650;border:0;padding:12px 26px;font-size:16px}#pick{display:flex;align-items:center;gap:12px;padding:15px 34px}button.gold:hover,#pick:hover{background:#ffdfac}.tag{color:#ffdb9c;font-size:13px}#jobs{margin:12px 0;overflow-wrap:anywhere}.job{border-top:1px solid #fff2;padding:14px 0}.job b{flex:1;min-width:125px;font-weight:500}.job small{display:block}.job select{font-size:13px;padding:8px;max-width:100%}.job a{color:#ffdaa2;display:inline-block;margin:6px 0}.job img,.job video{max-width:100%;max-height:165px;display:block;border-radius:8px;margin:8px 0}.job audio{max-width:100%}.note{color:#fbd59c;font-size:13px;margin:6px 0}.controls{margin:10px 0}.controls label{color:#e6e9f2;font-size:13px}input[type=range]{accent-color:#efc58c;max-width:45vw}input::placeholder{color:#b6c1cf}.tools{margin-top:12px;gap:7px}.tools button{padding:6px 11px;font-size:13px}#catalog{max-height:250px;overflow:auto;line-height:2.1}#catalog b{color:#f9d095}#catalog p{margin:9px 0;word-spacing:5px}#info{line-height:2.2}.dim{color:#acb9ce}#search{max-width:100%}#batch{margin-top:16px}#banner{font-size:13px;margin-top:12px;color:#ffda9f}#banner:empty{display:none}[hidden]{display:none!important}@media(max-width:580px){header{padding:12px 3%}nav{gap:4px}nav button{padding:7px;font-size:12px}h1{font-size:23px}main{margin-top:38px}.job b{flex-basis:100%}section{border-radius:18px}.line{gap:6px}#drop{padding:26px 6px}}
+</style></head>
+<body><div id="art"></div><header><b class="brand"><i>⇄</i>轻转</b><nav><button id="bg">换背景</button><button id="resetBg">还原背景</button></nav></header>
+<input type=file multiple id="files" hidden><input type=file accept="image/*" id="wall" hidden><video id="v" muted preload="auto" playsinline hidden></video>
+<main><section>
+<div class="line"><h1>文件转换器</h1><span class="tag" id="state">● 浏览器内转换</span></div>
+<div id="drop"><button id="pick"><svg width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M2 19V5h7l3 3h10v11z"/><path d="M2 10h20"/></svg>选择文件</button><small id="hint">或拖放到这里，支持批量添加</small></div>
+<div id="quick" class="tools"></div>
+<div id="banner" role="status"></div><div id="jobs"></div>
+<div id="batch" class="line" hidden><div class=flex><button id="clear">清空</button><button id="all" hidden>打包下载 ↓</button></div><button class="gold" id="go">开始转换 →</button></div>
+</section>
+<details id="catalogBox"><summary>查看支持的格式</summary>
+<input id="search" placeholder="输入扩展名，如 HEIC、PDF" aria-label="格式查询"><div id="catalog"></div><div id="info"></div></details>
+
+<footer>文件不上传 · 转换前请保留源文件</footer></main>
+<script type="application/json" id="bgData">""</script>
+<script type="application/json" id="routes">{"browser":[[["jpg","jpeg","png","bmp","webp","jfif","gif","avif","apng","ico","svg","jpe","jif"],["png","jpg","webp","bmp","ico","gif","pdf"]],[["mp4","m4v","mov","webm","ogv","mkv"],["gif","jpg","png","wav"]],[["mp3","wav","m4a","aac","ogg","flac","opus","weba","aiff"],["wav"]],[["txt","text","md","markdown","html","htm","json","csv","tsv","xml","log","rst"],["txt","html"]],[["csv","tsv"],["json","csv","tsv"]],[["json"],["csv","tsv","json"]],[["tar.gz","tgz","tar","zip"],["tar.gz","tgz","tar","zip"]],[["gz"],["原文件"]]],"ff":[[["3g2","3gp","3gpp","asf","avi","divx","dv","f4p","f4v","flv","h264","hevc","m1v","m2t","m2ts","m2v","m4s","m4v","mjpeg","mkv","mod","mov","mp4","mpeg","mpegts","mpg","mpv","mts","mxf","ogv","qt","rm","rmvb","swf","ts","vob","webm","wmv","wtv","xvid"],["mp4","mkv","mov","m4v","webm","avi","flv","wmv","mpg","mpeg","ts","3gp","ogv","gif","apng","jpg","png","webp","bmp","mp3","wav","flac","m4a","aac","ogg","opus","aiff","wma","mp2","ac3","au","caf"]],[["3ga","aac","ac3","aif","aifc","aiff","alac","amr","ape","au","caf","dts","flac","m4a","m4b","m4r","mka","mp1","mp2","mp3","oga","ogg","opus","ra","snd","spx","wav","wave","weba","wma","wv"],["mp3","wav","flac","m4a","aac","ogg","opus","aiff","wma","mp2","ac3","au","caf"]],[["gif","apng","webp"],["mp4","mkv","mov","m4v","webm","avi","flv","wmv","mpg","mpeg","ts","3gp","ogv","gif","apng","jpg","png","webp","bmp"]]],"im":[[["jpg","jpeg","png","webp","gif","bmp","tiff","tif","ico","tga","psd","ppm","pgm","pbm","pnm","pcx","dds","dib","hdr","xbm","xpm"],["png","jpg","webp","bmp","tiff","gif","ico","tga","ppm","pgm"]]],"heic":[[["heic","heif"],["jpg","png","webp","pdf"]]],"seven":[[["7z","arj","cab","cpio","iso","jar","lzh","rar","tar","zip","zst"],["zip","7z","tar"]]],"pd":[[["pdf"],["png","jpg","txt"]]],"doc":[[["docx","pptx","odt","odp","epub"],["txt","pdf"]],[["md","txt","csv","tsv"],["pdf"]]],"sheet":[[["xlsx"],["csv","tsv","json"]],[["csv","tsv"],["xlsx"]]]}</script>
+<script>
+const groups={"image":["apng","avif","bmp","dds","dib","gif","hdr","heic","heif","ico","jfif","jif","jpe","jpeg","jpg","pbm","pcx","pgm","png","pnm","ppm","psd","svg","tga","tif","tiff","webp","xbm","xpm"],"video":["3g2","3gp","3gpp","asf","avi","divx","dv","f4p","f4v","flv","h264","hevc","m1v","m2t","m2ts","m2v","m4s","m4v","mjpeg","mkv","mod","mov","mp4","mpeg","mpegts","mpg","mpv","mts","mxf","ogv","qt","rm","rmvb","swf","ts","vob","webm","wmv","wtv","xvid"],"audio":["3ga","aac","ac3","aif","aifc","aiff","alac","amr","ape","au","caf","dts","flac","m4a","m4b","m4r","mka","mp1","mp2","mp3","oga","ogg","opus","ra","snd","spx","wav","wave","weba","wma","wv"],"document":["csv","docx","htm","html","json","log","markdown","md","odp","odt","pdf","pptx","rst","text","tsv","txt","xlsx","xml"],"ebook":["epub"],"archive":["7z","arj","cab","cpio","gz","iso","jar","lzh","rar","tar","tar.gz","tgz","zip","zst"]};
+const enc=new TextEncoder(),dec=new TextDecoder(),bytes=s=>enc.encode(s),u16=n=>[n&255,n>>>8&255],u32=n=>[...u16(n),...u16(n>>>16)]
+const crcTable=Array.from({length:256},(_,n)=>{for(let i=0;i<8;i++)n=(n&1)?0xedb88320^(n>>>1):n>>>1;return n})
+function crc(d){let a=-1;for(let v of d)a=crcTable[(a^v)&255]^(a>>>8);return (a^-1)>>>0}
+function zip(files){
+ let body=[],dir=[],pos=0,len=0
+ for(let [name,d] of files){
+ let n=bytes(name),h=[20,0,0,8,0,0,0,0,33,0,...u32(crc(d)),...u32(d.length),...u32(d.length),...u16(n.length),0,0]
+ body.push(new Uint8Array([80,75,3,4,...h]),n,d)
+ dir.push(new Uint8Array([80,75,1,2,20,0,...h,...Array(10).fill(0),...u32(pos)]),n)
+ pos+=30+n.length+d.length;len+=46+n.length
+ }
+ if(pos>0xffffffff||files.length>65534)throw Error('压缩包超出 ZIP32 限制')
+ return new Blob([...body,...dir,new Uint8Array([80,75,5,6,0,0,0,0,...u16(files.length),...u16(files.length),...u32(len),...u32(pos),0,0])],{type:'application/zip'})
+}
+const bad=t=>{throw Error(t)},limit=256*1024*1024
+async function stream(data,format,pack=false,max=limit){
+ const reader=new Blob([data]).stream().pipeThrough(pack?new CompressionStream(format):new DecompressionStream(format)).getReader()
+ let parts=[],total=0
+ for(;;){let {done,value}=await reader.read();if(done)break;if((total+=value.length)>max){await reader.cancel();bad('展开的数据超过 256 MB 或标注大小')}parts.push(value)}
+ return new Uint8Array(await new Blob(parts).arrayBuffer())
+}
+async function archive(f,a,b){
+ if(b==='gz')return new Blob([await stream(f,'gzip',true)])
+ if(a==='gz')return new Blob([await stream(f,'gzip')])
+ if(f.size>limit)bad('浏览器压缩包转换限 256 MB')
+ let d=new Uint8Array(await f.arrayBuffer()),files=[],total=0,names=new Set()
+ function add(n,v){
+ n=n.replace(/\\/g,'/').replace(/^(\.\/)+/,'')
+ if(!n||n.startsWith('/')||n.includes(':')||n.split('/').includes('..')||n.includes('\0')||names.has(n)||n.includes('\uFFFD'))bad('压缩包内有不支持的路径、重名或编码')
+ if((total+=v.length)>limit||files.length>9999)bad('展开后过大或文件太多')
+ names.add(n);files.push([n,v])
+ }
+ if(a==='zip'){
+ const dv=new DataView(d.buffer),r=i=>dv.getUint16(i,true),l=i=>dv.getUint32(i,true)
+ let e=d.length-22;while(e>=0&&l(e)!==0x06054b50)e--;if(e<0)bad('无效 ZIP')
+ let j=l(e+16)
+ for(let i=0;i<r(e+10);i++){
+ if(l(j)!==0x02014b50||r(j+8)&1)bad('不支持加密或分卷 ZIP')
+ let method=r(j+10),n=dec.decode(d.subarray(j+46,j+46+r(j+28))),p=l(j+42),off=p+30+r(p+26)+r(p+28),v=d.subarray(off,off+l(j+20))
+ if(!n.endsWith('/')){
+ if(method===8)v=await stream(v,'deflate-raw',false,Math.min(limit-total,l(j+24)));else if(method!==0)bad('仅支持 Store 和 Deflate 压缩')
+ if(v.length!==l(j+24)||crc(v)!==l(j+16))bad('ZIP 数据校验失败')
+ add(n,v)}
+ j+=46+r(j+28)+r(j+30)+r(j+32)
+ }
+ }else if(['tar','tgz','tar.gz'].includes(a)){
+ if(a!=='tar')d=await stream(d,'gzip')
+ for(let i=0;i+512<=d.length&&d[i];){
+ let str=(p,n)=>dec.decode(d.subarray(i+p,i+p+n)).split('\0')[0],n=str(0,100),prefix=str(345,155),s=parseInt(str(124,12),8),t=d[i+156]
+ if(!Number.isSafeInteger(s)||s<0||i+512+s>d.length)bad('TAR 长度错误')
+ if(t===0||t===48)add((prefix?prefix+'/':'')+n,d.subarray(i+512,i+512+s));else if(t!==53)bad('仅支持普通文件和目录的 TAR')
+ i+=512+Math.ceil(s/512)*512
+ }
+ }else add(f.name,d)
+ if(!files.length)bad('未发现文件')
+ if(b==='zip')return zip(files)
+ let parts=[]
+ for(let [n,v] of files){
+ let h=new Uint8Array(512),oct=(n,w)=>bytes(n.toString(8).padStart(w-1,'0')+'\0')
+ if(bytes(n).length>100)bad('TAR 内文件名超过 100 字节')
+ h.set(bytes(n));h.set(oct(420,8),100);h.set(oct(0,8),108);h.set(oct(0,8),116);h.set(oct(v.length,12),124);h.set(oct(0,12),136);h.fill(32,148,156);h[156]=48;h.set(bytes('ustar\0'),257);h.set(bytes('00'),263);h.set(oct(h.reduce((x,y)=>x+y,0),7),148)
+ parts.push(h,v,new Uint8Array((512-v.length%512)%512))
+ }
+ let tar=new Blob([...parts,new Uint8Array(1024)])
+ return b==='tar'?tar:new Blob([await stream(tar,'gzip',true)])
+}
+
+function encode(data,depth){
+ const N=1<<depth,bins=new Uint32Array(32768),keys=new Uint16Array(data.length/4),used=[];
+ for(let i=0,j=0;i<data.length;i+=4,j++){let k=(data[i]>>3)<<10|(data[i+1]>>3)<<5|data[i+2]>>3;keys[j]=k;if(!bins[k]++)used.push(k)}
+ function box(a){
+ let score=0,s=0,total=0;
+ for(let k of a)total+=bins[k];
+ for(let shift of [5,10,0]){let lo=31,hi=0;for(let k of a){let x=k>>shift&31;lo=Math.min(lo,x);hi=Math.max(hi,x)}if(hi-lo>score){score=hi-lo;s=shift}}
+ return {a,total,s,score:score*Math.sqrt(total)}
+ }
+ let boxes=[box(used)];
+ while(boxes.length<N){let b=boxes.reduce((x,y)=>x.score>y.score?x:y);if(!b.score)break;let {a,s,total}=b;a.sort((x,y)=>(x>>s&31)-(y>>s&31));let cut=0,sum=0;do{sum+=bins[a[cut++]]}while(sum<total/2&&cut<a.length-1);boxes[boxes.indexOf(b)]=box(a.slice(0,cut));boxes.push(box(a.slice(cut)))}
+ let map=new Uint8Array(32768),palette=new Uint8Array(N*3),sums=new Float64Array(N*3);
+ boxes.forEach((b,i)=>{for(let k of b.a)map[k]=i});
+ for(let j=0;j<keys.length;j++){let i=keys[j]=map[keys[j]];for(let c=0;c<3;c++)sums[i*3+c]+=data[j*4+c]}
+ boxes.forEach((b,i)=>{for(let c=0;c<3;c++)palette[i*3+c]=Math.round(sums[i*3+c]/b.total)});
+ let next=N+2,bits=depth+1,dict=new Map(),buf=0,len=0,bytes=[depth,0],pos=1;
+ function emit(code){buf|=code<<len;len+=bits;while(len>=8){if(bytes[pos]===255){pos=bytes.length;bytes.push(0)}bytes[pos]++;bytes.push(buf&255);buf>>>=8;len-=8}}
+ emit(N);let prefix=keys[0];
+ for(let i=1;i<keys.length;i++){let x=keys[i],k=prefix*256+x;
+ if(dict.has(k)){prefix=dict.get(k);continue}emit(prefix);
+ if(next===(1<<bits)&&bits<12)bits++;
+ if(next<4096)dict.set(k,next++);else{emit(N);dict.clear();next=N+2;bits=depth+1}prefix=x}
+ emit(prefix);if(next===(1<<bits)&&bits<12)bits++;emit(N+1);
+ if(len){if(bytes[pos]===255){pos=bytes.length;bytes.push(0)}bytes[pos]++;bytes.push(buf&255)}bytes.push(0);
+ return [palette,new Uint8Array(bytes)]
+}
+function seek(t){return new Promise((resolve,reject)=>{
+ if(Math.abs(v.currentTime-t)<.00001&&v.readyState>=2&&!v.seeking)return resolve();
+ const timer=setTimeout(()=>done(false),20000);
+ function done(ok){clearTimeout(timer);v.onseeked=null;ok?resolve():reject(Error('等待视频画面超时'))}
+ v.onseeked=()=>done(true);v.currentTime=t
+})}
+async function gif({w,h,f,depth},canvas){
+ canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d',{willReadFrequently:true}),word=x=>[x&255,x>>8],chunks=['GIF89a'],put=(...a)=>chunks.push(new Uint8Array(a));
+ put(...word(w),...word(h),112,0,0,33,255,11);chunks.push('NETSCAPE2.0');put(3,1,0,0,0);
+ let n=Math.max(1,Math.ceil(v.duration*f-1e-6)),length=0;
+ for(let i=0;i<n;i++){
+ if(cancel)return;await seek(i/f);if(cancel)return;ctx.drawImage(v,0,0,w,h);
+ let delay=Math.max(2,Math.round(100*Math.min(v.duration,(i+1)/f))-Math.round(100*i/f));
+ put(33,249,4,4,...word(delay),0,0,44,0,0,0,0,...word(w),...word(h),128|(depth-1));
+ let [pal,block]=encode(ctx.getImageData(0,0,w,h).data,depth);chunks.push(pal,block);length+=pal.length+block.length;
+ if(length>400*1024*1024)throw Error('输出超过 400 MB，请提高压缩程度。');
+ msg('转换中　'+Math.floor(100*(i+1)/n)+'%');await new Promise(r=>setTimeout(r,0))}
+ put(59);return new Blob(chunks,{type:'image/gif'})
+}
+
+function table(s,sep){
+ let rows=[],row=[],cell='',quoted=false
+ for(let i=0;i<s.length;i++){let ch=s[i];if(ch==='"'){if(quoted&&s[i+1]==='"'){cell+='"';i++}else quoted=!quoted}
+ else if(!quoted&&ch===sep){row.push(cell);cell=''}
+ else if(!quoted&&(ch==='\r'||ch==='\n')){if(ch==='\r'&&s[i+1]==='\n')i++;rows.push([...row,cell]);cell='';row=[]}
+ else cell+=ch}
+ if(quoted)bad('表格引号不匹配')
+ if(row.length||cell)rows.push([...row,cell]);return rows
+}
+async function textFile(f,a,b){
+ let s=await f.text()
+ if(['json','csv','tsv'].includes(b)){
+ let obj
+ if(a==='json')obj=JSON.parse(s)
+ else{let [head,...rows]=table(s,a==='csv'?',':'\t');if(!head||new Set(head).size!==head.length||rows.some(r=>r.length!==head.length))bad('需要唯一表头和相同列数');obj=rows.map(row=>Object.fromEntries(head.map((h,i)=>[h,row[i]])))}
+ if(b==='json')return new Blob([JSON.stringify(obj,null,2)])
+ if(!Array.isArray(obj)||!obj.length||obj.some(o=>!o||typeof o!=='object'))bad('请输入 JSON 对象数组')
+ let cols=[...new Set(obj.flatMap(Object.keys))],quote=x=>{let t=typeof x==='object'&&x!==null?JSON.stringify(x):String(x??'');return '"'+(/^[=+\-@\t\r]/.test(t)?"'":'')+t.replace(/"/g,'""')+'"'}
+ s='\ufeff'+[cols,...obj.map(o=>cols.map(c=>Object.hasOwn(o,c)?o[c]:''))].map(r=>r.map(quote).join(b==='csv'?',':'\t')).join('\r\n')
+ }else if(b==='html')s='<!doctype html><meta charset=utf-8><pre style="white-space:pre-wrap">'+s.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</pre>'
+ else if(a==='html'||a==='htm')s=s.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi,'').replace(/<[^>]+>/g,' ').replaceAll('&lt;','<').replaceAll('&gt;','>').replaceAll('&amp;','&')
+ return new Blob([s])
+}
+async function wav(f){
+ let ac=new AudioContext()
+ try{
+ let audio=await ac.decodeAudioData(await f.arrayBuffer()),n=audio.numberOfChannels,rate=audio.sampleRate,len=audio.length*n*2,h=new Uint8Array(44+len)
+ h.set(bytes('RIFF'));h.set(u32(len+36),4);h.set(bytes('WAVEfmt '),8);h.set([...u32(16),...u16(1),...u16(n),...u32(rate),...u32(rate*n*2),...u16(n*2),...u16(16)],16);h.set(bytes('data'),36);h.set(u32(len),40)
+ let dv=new DataView(h.buffer)
+ for(let c=0;c<n;c++){let data=audio.getChannelData(c);for(let i=0;i<data.length;i++)dv.setInt16(44+2*(i*n+c),Math.max(-1,Math.min(1,data[i]))*32767,true)}
+ return new Blob([h],{type:'audio/wav'})
+ }finally{await ac.close()}
+}
+function pdf(jpeg,w,h){
+ let parts=[],pos=0,offsets=[],append=x=>{parts.push(x);pos+=typeof x==='string'?x.length:x.size},obj=(id,s)=>{offsets.push(pos);append(id+' 0 obj\n'+s+'\nendobj\n')}
+ append('%PDF-1.4\n');obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,'<< /Type /Pages /Count 1 /Kids [3 0 R] >>')
+ let k=Math.min(.75,12000/Math.max(w,h)),W=Math.round(w*k),H=Math.round(h*k)
+ obj(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /XObject << /Im 4 0 R >> >> /Contents 5 0 R >>')
+ offsets.push(pos);append('4 0 obj\n<< /Type /XObject /Subtype /Image /Width '+w+' /Height '+h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpeg.size+' >>\nstream\n');append(jpeg);append('\nendstream\nendobj\n')
+ let s='q '+W+' 0 0 '+H+' 0 0 cm /Im Do Q';obj(5,'<< /Length '+s.length+' >>\nstream\n'+s+'\nendstream')
+ append('xref\n0 6\n0000000000 65535 f \n'+offsets.map(x=>String(x).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+pos+'\n%%EOF\n');return new Blob(parts,{type:'application/pdf'})
+}
+async function browser(f,a,b,q){
+ if(['zip','gz','tar','tgz','tar.gz','原文件'].includes(b))return archive(f,a,b)
+ if(['json','csv','tsv','html','txt'].includes(b))return textFile(f,a,b)
+ if(b==='wav')return wav(f)
+ let video=groups.video.includes(a),canvas=document.createElement('canvas'),url=URL.createObjectURL(f),im=video?v:new Image()
+ try{
+ if(video)await new Promise((yes,no)=>{v.onloadeddata=yes;v.onerror=()=>no(Error('浏览器无法解码此视频，请改用 FFmpeg'));v.src=url;v.load()})
+ else{im.src=url;await im.decode()}
+ let w=video?v.videoWidth:im.naturalWidth,h=video?v.videoHeight:im.naturalHeight
+ if(!w||!h||video&&!Number.isFinite(v.duration))bad('无法读取尺寸或时长')
+ if(video&&b==='gif'){
+ let width=Math.min(w,Math.round(q<=50?1280-12.8*q:640-8.8*(q-50)))
+ return await gif({w:width,h:Math.max(1,Math.round(h*width/w)),f:Math.round(q<=50?24-.18*q:15-.2*(q-50)),depth:q<30?8:q<65?7:q<85?6:5},canvas)
+ }
+ if(b==='ico'){let k=Math.min(1,256/Math.max(w,h));w=Math.max(1,Math.round(w*k));h=Math.max(1,Math.round(h*k))}
+ canvas.width=w;canvas.height=h;let ctx=canvas.getContext('2d')
+ if(['jpg','pdf','bmp','gif'].includes(b)){ctx.fillStyle='white';ctx.fillRect(0,0,w,h)}
+ ctx.drawImage(im,0,0,w,h)
+ if(b==='bmp'){
+ let stride=Math.ceil(w*3/4)*4,data=ctx.getImageData(0,0,w,h).data,raw=new Uint8Array(stride*h)
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){let i=4*(y*w+x),j=(h-1-y)*stride+x*3;raw[j]=data[i+2];raw[j+1]=data[i+1];raw[j+2]=data[i]}
+ return new Blob([new Uint8Array([66,77,...u32(54+raw.length),...u32(0),...u32(54),...u32(40),...u32(w),...u32(h),1,0,24,0,...u32(0),...u32(raw.length),...Array(16).fill(0)]),raw],{type:'image/bmp'})
+ }
+ if(b==='gif'){let [pal,block]=encode(ctx.getImageData(0,0,w,h).data,8);return new Blob(['GIF89a',new Uint8Array([...u16(w),...u16(h),247,0,0]),pal,new Uint8Array([44,0,0,0,0,...u16(w),...u16(h),0]),block,';'],{type:'image/gif'})}
+ let mime='image/'+({jpg:'jpeg',pdf:'jpeg',ico:'png'}[b]||b),blob=await new Promise(r=>canvas.toBlob(r,mime,q/100))
+ if(!blob||blob.type!==mime)bad('当前浏览器不支持该输出')
+ if(b==='pdf')return pdf(blob,w,h)
+ if(b==='ico')return new Blob([new Uint8Array([0,0,1,0,1,0,w&255,h&255,0,0,1,0,32,0,...u32(blob.size),...u32(22)]),blob],{type:'image/x-icon'})
+ return blob
+ }finally{if(video){v.removeAttribute('src');v.load()}URL.revokeObjectURL(url)}
+}
+
+
+const cache=new Map()
+function script(path){
+ if(!cache.has(path))cache.set(path,new Promise((ok,no)=>{let s=document.createElement('script');s.src='./vendor/'+path;s.onload=ok;s.onerror=()=>{cache.delete(path);no(Error('无法加载 '+path+'，请检查 vendor 目录'))};document.head.append(s)}))
+ return cache.get(path)
+}
+let stopWorker
+async function runWorker(j){
+ let {id,f,a,b,q}=j,input='in.'+a,output='out.'+b,args=['-i',input],bytes=await f.arrayBuffer()
+ if(id==='ff'){
+ if(b==='gif')args.push('-filter_complex','fps='+Math.round(24-.18*q)+',scale=min('+Math.round(1200-9*q)+'\\,iw):-1:flags=lanczos,split[a][b];[a]palettegen=max_colors='+Math.round(256-q*2.24)+'[p];[b][p]paletteuse','-loop','0')
+ else if(b==='apng')args.push('-plays','0','-f','apng')
+ else if(['jpg','png','bmp','webp'].includes(b))args.push('-frames:v','1')
+ else if(['mp4','mov','mkv','m4v','webm'].includes(b)){
+ args.push('-vf','pad=ceil(iw/2)*2:ceil(ih/2)*2','-pix_fmt','yuv420p','-c:v',b==='webm'?'libvpx-vp9':'libx264','-crf',String(Math.round(18+q*.18)),'-c:a',b==='webm'?'libopus':'aac')
+ if(b==='webm')args.push('-b:v','0')
+ else args.push('-preset','ultrafast')
+ if(b==='m4v')args.push('-f','mp4')
+ }else if(['mp3','aac','m4a','opus','ogg','wma','mp2','ac3'].includes(b))args.push('-vn','-b:a',Math.round(256-q*1.92)+'k')
+ args.push(output)
+ }
+ return new Promise((ok,no)=>{
+ let w=new Worker(id==='ff'?'./media-worker.js':'./format-worker.js',{type:id==='ff'?'classic':'module'})
+ function end(err,data){w.terminate();stopWorker=null;err?no(Error(err)):ok(new Blob([data]))}
+ stopWorker=()=>end('任务已停止')
+ w.onmessage=e=>end(e.data.error,e.data.data)
+ w.onerror=e=>end(e.message||'工作线程加载失败，请使用部署后的网页')
+ w.postMessage({id,input,output,args,b,q,bytes},[bytes])
+ })
+}
+async function fromPDF(j){
+ const lib=await import('./vendor/pdf/pdf.min.mjs')
+ lib.GlobalWorkerOptions.workerSrc=new URL('vendor/pdf/pdf.worker.min.mjs',document.baseURI).href
+ let doc=await lib.getDocument({data:await j.f.arrayBuffer(),isEvalSupported:false,standardFontDataUrl:new URL('vendor/pdf/standard_fonts/',document.baseURI).href}).promise
+ let output=[],total=0
+ try{for(let i=1;i<=doc.numPages;i++){
+ if(cancel)bad('已停止')
+ msg('正在读取第 '+i+' / '+doc.numPages+' 页')
+ let p=await doc.getPage(i)
+ if(j.b==='txt'){let content=await p.getTextContent();output.push(content.items.map(t=>(t.str||'')+(t.hasEOL?'\n':' ')).join(''));continue}
+ let base=p.getViewport({scale:1}),viewport=p.getViewport({scale:Math.min(2,4096/Math.max(base.width,base.height))})
+ let canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height)
+ await p.render({canvasContext:canvas.getContext('2d'),viewport}).promise
+ let file=await new Promise(resolve=>canvas.toBlob(resolve,j.b==='jpg'?'image/jpeg':'image/png',.93))
+ if(doc.numPages===1)return file
+ if((total+=file.size)>limit)bad('输出超过 256 MB，请分拆 PDF')
+ output.push(['page-'+String(i).padStart(3,'0')+'.'+j.b,new Uint8Array(await file.arrayBuffer())]);p.cleanup()
+ }
+ if(j.b==='txt'){if(!output.join('').trim())bad('没有可提取的文字，扫描件需 OCR');return new Blob([output.join('\n\n')])}
+ j.multi=true;return zip(output)
+ }finally{await doc.destroy()}
+}
+async function extracted(j){
+ if(['txt','md','csv','tsv'].includes(j.a))return j.f.text()
+ await script('doc/jszip.min.js')
+ let book=await JSZip.loadAsync(j.f),paths=Object.keys(book.files).filter(p=>j.a==='docx'?p==='word/document.xml':j.a==='pptx'?/^ppt\/slides\/slide\d+\.xml$/.test(p):j.a==='epub'?/\.x?html?$/i.test(p):p==='content.xml').sort((a,b)=>a.localeCompare(b,'en',{numeric:true}))
+ let size=0,parts=[]
+ for(let path of paths){
+ let raw=await book.file(path).async('string');if((size+=raw.length)>30000000)bad('文档内容过大')
+ if(j.a==='epub')raw=raw.replace(/<!DOCTYPE[^>]*>/ig,'').replaceAll('&nbsp;',' ')
+ if(/<!DOCTYPE/i.test(raw))bad('无法处理含 DTD 的 XML')
+ let doc=new DOMParser().parseFromString(raw,'application/xml')
+ let ps=[...doc.getElementsByTagName('*')].filter(n=>/^(p|h|h[1-6]|li)$/.test(n.localName))
+ parts.push(ps.map(x=>x.textContent).join('\n'))
+ }
+ let value=parts.join('\n\n').trim();if(!value)bad('没有可提取的段落');return value
+}
+async function asPDF(s){
+ await script('writer/pdf-lib.min.js')
+ let doc=await PDFLib.PDFDocument.create(),cv=document.createElement('canvas');cv.width=1240;cv.height=1754
+ let ctx=cv.getContext('2d'),y=100
+ function reset(){ctx.fillStyle='white';ctx.fillRect(0,0,1240,1754);ctx.fillStyle='#111';ctx.font='25px sans-serif';y=100}
+ async function page(){
+ let raw=await new Promise(res=>cv.toBlob(res,'image/jpeg',.92)),pic=await doc.embedJpg(await raw.arrayBuffer());doc.addPage([595,842]).drawImage(pic,{x:0,y:0,width:595,height:842});reset()
+ }
+ async function line(t){if(y>1650)await page();ctx.fillText(t,85,y);y+=40}
+ reset()
+ if(s.length>400000)bad('文字过长，请分段处理')
+ for(let p of s.replaceAll('\r','').split('\n')){
+ if(cancel)bad('已停止')
+ let row='';for(let ch of p){if(ctx.measureText(row+ch).width>1060){await line(row);row=''}row+=ch}await line(row)
+ }
+ await page();return new Blob([await doc.save()],{type:'application/pdf'})
+}
+async function sheet(j){
+ await script('sheet/exceljs.min.js');let book=new ExcelJS.Workbook()
+ if(j.b==='xlsx'){
+ let rows=table(await j.f.text(),j.a==='csv'?',':'\t');book.addWorksheet('Sheet1').addRows(rows);return new Blob([await book.xlsx.writeBuffer()])
+ }
+ await book.xlsx.load(await j.f.arrayBuffer());let sh=book.worksheets[0],rows=[]
+ if(!sh||sh.rowCount*sh.columnCount>1500000)bad('工作表为空或过大')
+ sh.eachRow({includeEmpty:true},row=>{let values=[];for(let i=1;i<=sh.columnCount;i++)values.push(row.getCell(i).text||'');rows.push(values)})
+ if(j.b==='json')return new Blob([JSON.stringify(rows,null,2)])
+ let sep=j.b==='csv'?',':'\t'
+ return new Blob(['\ufeff'+rows.map(row=>row.map(x=>'"'+(/^[=+\-@\t\r]/.test(x)?"'":'')+x.replaceAll('"','""')+'"').join(sep)).join('\r\n')])
+}
+async function moreFormats(j){
+ if(j.f.size>limit)bad('扩展转换单文件限 256 MB')
+ if(j.id==='pd')return fromPDF(j)
+ if(j.id==='sheet')return sheet(j)
+ if(j.id==='doc'){let t=await extracted(j);return j.b==='pdf'?asPDF(t):new Blob([t],{type:'text/plain;charset=utf-8'})}
+ if(j.id==='heic'){
+ await script('heic/heic2any.min.js');let image=await heic2any({blob:j.f,toType:'image/png'});return browser(Array.isArray(image)?image[0]:image,'png',j.b,j.q)
+ }
+ return runWorker(j)
+}
+
+
+const $=id=>document.getElementById(id),json=id=>JSON.parse($(id).textContent),v=$('v'),routes=json('routes')
+let wallpaper=json('bgData'),cancel=false,busy=false,current,tools=Object.keys(routes),jobs=[],preset=null
+const labels={browser:'浏览器',im:'图像引擎',heic:'HEIC 解码',ff:'音视频引擎',seven:'压缩包引擎',pd:'PDF 引擎',doc:'文档正文',sheet:'电子表格'},names=['图片','视频','音频','文档','电子书','压缩包']
+function background(data){wallpaper=data;$('art').style.backgroundImage='url("'+data+'")'}
+if(wallpaper)background(wallpaper)
+$('bg').onclick=()=>$('wall').click()
+$('wall').onchange=()=>{let f=$('wall').files[0];if(!f)return;let r=new FileReader();r.onload=()=>{let i=new Image();i.onload=()=>{background(r.result);try{localStorage.setItem('qing-bg:'+location.pathname,r.result)}catch{notice('背景仅在当前页面有效')}};i.onerror=()=>notice('背景图片加载失败');i.src=r.result};r.readAsDataURL(f)}
+function save(blob,name){let a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(blob);document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+$('resetBg').onclick=()=>{$('art').style.backgroundImage='';$('wall').value='';try{localStorage.removeItem('qing-bg:'+location.pathname)}catch{}}
+try{const last=localStorage.getItem('qing-bg:'+location.pathname);if(last)background(last)}catch{}
+const notice=s=>$('banner').textContent=s,msg=s=>current.status.textContent=s,size=n=>n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB'
+function el(tag,text,parent,cls){let x=document.createElement(tag);if(text!=null)x.textContent=text;if(cls)x.className=cls;if(parent)parent.append(x);return x}
+function extension(name){let x=name.toLowerCase();return x.match(/\.([a-z0-9]{1,16}\.[a-z0-9]+)$/)?.[1]?.startsWith('tar.')?x.slice(x.lastIndexOf('.tar.')+1):x.includes('.')?x.split('.').pop():''}
+function options(a){
+ let m=new Map()
+ for(let [id,sets] of Object.entries(routes))for(let [from,to] of sets)if(from.includes(a))for(let b of to){
+ if(a===b&&!['jpg','png','webp','mp4','mp3','gif','json','wav'].includes(a))continue
+ if(!m.has(b))m.set(b,[]);if(!m.get(b).includes(id))m.get(b).push(id)
+ }
+ if(!groups.archive.includes(a)){m.set('zip',['browser']);m.set('gz',['browser'])}
+ return m
+}
+function lookup(){
+ let s=$('search').value.trim().toLowerCase().replace(/^\./,''),box=$('catalog');box.replaceChildren()
+ if(s){let m=options(s);for(let id of Object.keys(routes)){let arr=[...m].filter(([b,ids])=>ids.includes(id)).map(x=>x[0].toUpperCase());if(arr.length){let p=el('p',null,box);el('b',labels[id]+(tools.includes(id)?' · 可用 ':' · 需安装 '),p);p.append(arr.join(' '))}}
+ el('small','ZIP / GZ 对普通文件仅打包。实际读写能力取决于文件和编码器。',box)
+ }else Object.values(groups).forEach((xs,i)=>{let p=el('p',null,box);el('b',names[i]+'　',p);p.append(xs.join(' ').toUpperCase())})
+ $('info').textContent='已启用：'+tools.map(k=>labels[k]).join('、')+'。上方为识别目录，输入扩展名查看具体输出。'
+}
+$('search').oninput=lookup;lookup()
+for(let [a,b] of [['webp','png'],['mp4','gif'],['jpg','pdf'],['mp4','mp3'],['docx','pdf'],['rar','zip']]){
+ let x=el('button',(a+' → '+b).toUpperCase(),$('quick'));x.onclick=()=>{preset=[a,b];$('files').click()}
+}
+$('pick').onclick=()=>{preset=null;$('files').click()}
+$('files').onchange=e=>{add(e.target.files);e.target.value=''}
+for(let t of ['dragover','dragleave','drop'])$('drop').addEventListener(t,e=>{e.preventDefault();$('drop').classList.toggle('over',t==='dragover');if(t==='drop'){preset=null;add(e.dataTransfer.files)}})
+function add(files){
+ if(busy)return;notice('')
+ for(let f of files){
+ let a=extension(f.name);if(!/^[a-z0-9]{1,16}(\.[a-z0-9]{1,8})?$/.test(a)){notice('请使用带有有效扩展名的文件。');continue}
+ let j={f,a,want:preset?.[0]===a?preset[1]:null};jobs.push(j)
+ j.node=el('div',null,$('jobs'),'job');let row=el('div',null,j.node,'line'),title=el('b',f.name,row);el('small',size(f.size),title)
+ j.to=el('select',null,row);j.to.title='输出格式';j.engine=el('select',null,row);j.engine.title='转换工具'
+ let del=el('button','×',row);del.title='移除';del.onclick=()=>{if(!busy){clean(j);j.node.remove();jobs=jobs.filter(x=>x!==j);sync()}}
+ j.more=el('div',null,j.node,'controls');j.status=el('div',null,j.node,'note');j.result=el('div',null,j.node)
+ configure(j)
+ }
+ sync()
+}
+function sync(){$('batch').hidden=!jobs.length;$('all').hidden=!jobs.some(j=>j.blob);$('go').disabled=!busy&&!jobs.some(j=>j.valid&&!j.link);$('go').textContent=busy?'停止后续任务':'开始转换 →'}
+function clean(j){if(j.blob)URL.revokeObjectURL(j.link);j.link=j.blob=null;j.result.replaceChildren();j.status.textContent='';sync()}
+function configure(j){
+ let {a,to,engine}=j,m=options(a),preferred=j.want||({jpg:'png',jpeg:'png',png:'jpg',webp:'png',mp4:'gif',mov:'mp4',docx:'pdf',pdf:'jpg',gif:'mp4',heic:'jpg',rar:'zip',xlsx:'csv',pptx:'pdf',csv:'json',tsv:'json',json:'csv',epub:'pdf',zip:'tar.gz'}[a])
+ if(!m.has(preferred))preferred=null
+ let supported=[...m.keys()].sort((x,y)=>Number(m.get(y).some(id=>tools.includes(id)))-Number(m.get(x).some(id=>tools.includes(id))))
+ to.replaceChildren()
+ for(let b of supported)to.add(new Option((b===a?'重新编码 ':!groups.archive.includes(a)&&['zip','gz'].includes(b)?'打包 ':'')+b.toUpperCase()+(m.get(b).some(id=>tools.includes(id))?'':' · 扩展'),b))
+ if(!supported.length)to.add(new Option('暂无可用格式',''))
+ to.value=preferred||supported.find(b=>!['gz','zip'].includes(b))||supported[0]||''
+ to.onchange=()=>{let ids=[...(m.get(to.value)||[])];engine.replaceChildren();for(let id of ids)engine.add(new Option(labels[id]+(tools.includes(id)?'':' · 未启用'),id));engine.value=ids.find(id=>tools.includes(id))||ids[0];settings(j)}
+ engine.onchange=()=>settings(j);to.onchange()
+}
+function settings(j){
+ clean(j);let {a,more}=j,id=j.id=j.engine.value,b=j.b=j.to.value
+ more.replaceChildren();j.valid=tools.includes(id);j.q=90
+ if(!j.valid){j.status.textContent=id?'未启用 '+labels[id]:'暂不支持该格式';sync();return}
+ {
+ let compress=id==='ff'&&'gif mp4 mov m4v mkv webm mp3 aac m4a opus ogg wma mp2 ac3'.split(' ').includes(b)||id==='browser'&&b==='gif'&&groups.video.includes(a)
+ if(compress||id==='im'||id==='heic'||id==='browser'&&['jpg','webp','pdf'].includes(b)){
+ let r=el('div',null,more,'flex'),l=el('label',compress?'压缩程度':'画质',r),x=el('input',null,r),val=el('output',null,r,'tag');x.type='range';x.min=compress?0:1;x.max=100;x.value=compress?50:92;x.setAttribute('aria-label',l.textContent)
+ x.oninput=()=>{clean(j);j.q=+x.value;val.textContent=x.value+'%'};x.oninput()
+ }
+ if(id==='browser'&&['gif','webp','apng','avif'].includes(a)&&b!=='wav'||id==='im')el('small','动图或多页输入仅取首帧。',more)
+ if(id==='browser'&&['pdf','jpg','bmp'].includes(b))el('small','透明区域填白。',more)
+ if(id==='browser'&&['jpg','png'].includes(b)&&groups.video.includes(a))el('small','导出视频首帧。',more)
+ if(id==='browser'&&b==='html')el('small','以纯文本排版，不解析标记。',more)
+ if(id==='browser'&&groups.archive.includes(a))el('small','仅保留普通文件，最多展开 256 MB，不保留空目录和权限。',more)
+ if(id==='seven')el('small','仅保留普通文件，最多 500 个文件，展开限 512 MB。',more);if(id==='doc')el('small','仅提取正文，按段落重新分页。PDF 为图片页，不保留原排版和插图。',more);if(id==='sheet')el('small','仅读取第一张工作表，按文本转换。',more);if(id==='pd'&&b!=='txt')el('small','多页 PDF 的结果将打包成 ZIP。',more)
+ }
+ sync()
+}
+
+
+function report(j,blob,name){
+ j.link=URL.createObjectURL(blob);j.blob=blob;j.name=name
+ if(blob){
+ let type=blob.type
+ if(/^image\/(png|gif|jpeg|webp|bmp)$/.test(type)||/^audio\/wav$/.test(type)){
+ let view=el(type.startsWith('image')?'img':'audio',null,j.result);view.controls=true;view.src=j.link
+ }
+ }
+ let link=el('a','下载 '+name+' · '+size(blob.size),j.result);link.href=j.link
+ link.download=name
+ msg('转换完成')
+}
+async function convert(j){
+ let {a,b,f,q,id}=j,base=f.name.slice(0,-a.length-1),name=b==='原文件'?base+'.bin':!groups.archive.includes(a)&&['zip','gz'].includes(b)?f.name+'.'+b:base+'.'+b,blob
+ current=j;msg('正在转换…')
+ if(id==='browser')blob=await browser(f,a,b,q)
+ else {j.multi=false;blob=await moreFormats(j);if(j.multi)name=base+'.zip'}
+ if(!blob?.size){msg('已停止');return}
+ report(j,blob,name)
+}
+$('go').onclick=async()=>{
+ if(busy){cancel=true;stopWorker?.();$('go').textContent='正在停止…';return}
+ let todo=jobs.filter(j=>!j.link&&j.valid)
+ busy=true;cancel=false;sync();let controls=document.querySelectorAll('#jobs button,#jobs select,#jobs input,#quick button,#clear,#pick,#all');controls.forEach(x=>x.disabled=true)
+ try{for(let j of todo){if(cancel)break;try{await convert(j)}catch(e){j.status.textContent='转换失败 · '+e.message}}}
+ finally{busy=false;controls.forEach(x=>x.disabled=false);sync()}
+}
+$('clear').onclick=()=>{for(let j of jobs)clean(j);jobs=[];$('jobs').replaceChildren();notice('');sync()}
+$('all').onclick=async()=>{try{let parts=[];for(let j of jobs)if(j.blob)parts.push([String(parts.length+1).padStart(2,'0')+'_'+j.name,new Uint8Array(await j.blob.arrayBuffer())]);save(zip(parts),'轻转_本地结果.zip')}catch(e){notice(e.message)}}
+</script></body></html>
